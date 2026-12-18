@@ -1,0 +1,2288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大数据学习中心</title>
+<style>
+:root {
+  --blue: #0067b8;
+  --blue-dark: #004e8c;
+  --blue-soft: #eaf5fb;
+  --ink: #242424;
+  --muted: #616161;
+  --line: #e5e5e5;
+  --surface: #ffffff;
+  --surface-soft: #f5f5f5;
+  --shadow: 0 12px 34px rgba(0, 0, 0, .08);
+  --radius: 8px;
+  --cover-bg-1: #f5fbff;
+  --cover-bg-2: #ffffff;
+  --cover-bg-3: #eef7fc;
+  --cover-glow: rgba(80, 230, 255, .22);
+  --panel-bg: rgba(255, 255, 255, .74);
+  --panel-border: rgba(255, 255, 255, .85);
+  --side-btn-bg: rgba(255, 255, 255, .75);
+}
+body.dev-mode {
+  --blue: #4a9eff;
+  --blue-dark: #2a78d0;
+  --blue-soft: #1a2a3a;
+  --ink: #d8dde5;
+  --muted: #8a94a0;
+  --line: #2a3038;
+  --surface: #181c20;
+  --surface-soft: #12151a;
+  --shadow: 0 12px 34px rgba(0, 0, 0, .5);
+  --cover-bg-1: #0d1117;
+  --cover-bg-2: #0a0c0e;
+  --cover-bg-3: #0f141a;
+  --cover-glow: rgba(80, 230, 255, .10);
+  --panel-bg: rgba(20, 22, 26, .78);
+  --panel-border: rgba(80, 130, 180, .25);
+  --side-btn-bg: rgba(20, 22, 26, .8);
+  background: #0a0c0e;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--surface-soft);
+  transition: background .25s ease, color .25s ease;
+}
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+.view { display: none; min-height: 100vh; }
+.view.active { display: block; }
+
+/* ===== 封面 ===== */
+.cover-layout {
+  position: relative; height: 100vh; overflow: hidden;
+  background:
+    radial-gradient(circle at 86% 18%, var(--cover-glow), transparent 32%),
+    linear-gradient(120deg, var(--cover-bg-1) 0%, var(--cover-bg-2) 58%, var(--cover-bg-3) 100%);
+}
+.cover-left {
+  position: absolute; left: 24px; top: 24px; bottom: 24px;
+  width: 190px; z-index: 6;
+  display: flex; flex-direction: column; pointer-events: none;
+}
+.cover-left > * { pointer-events: auto; }
+.cover-left-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 16px; font-weight: 600; white-space: nowrap;
+  background: var(--side-btn-bg); backdrop-filter: blur(6px);
+  padding: 10px 14px; border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .06);
+}
+.brand-mark {
+  width: 24px; height: 24px;
+  background: linear-gradient(135deg, #0067b8 0 50%, #50e6ff 50%);
+  border-radius: 2px; flex-shrink: 0;
+}
+.cover-left-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.cover-side-btn {
+  border: 1px solid var(--panel-border);
+  background: var(--side-btn-bg); backdrop-filter: blur(6px);
+  color: var(--ink); padding: 10px 14px; border-radius: 6px;
+  text-align: left; display: flex; align-items: center; gap: 10px;
+  font-size: 13px; transition: all .18s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+}
+.cover-side-btn:hover {
+  border-color: var(--blue); color: var(--blue);
+  background: var(--surface); transform: translateX(3px);
+}
+.cover-side-btn i { width: 16px; text-align: center; font-style: normal; }
+
+/* 图片轮播区 */
+.cover-character {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+}
+.cover-image-wrap {
+  position: absolute;
+  left: 8%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 56%; height: 94vh;
+  pointer-events: none;
+  transition: all .4s ease;
+}
+.cover-image-wrap.interactive { pointer-events: auto; cursor: pointer; }
+.cover-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain; object-position: center center;
+  opacity: 0;
+  transition: opacity .9s cubic-bezier(.4, 0, .2, 1);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, .35) 75%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, .35) 75%, transparent 100%);
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .12));
+}
+.cover-img.active { opacity: 1; }
+.cover-empty-hint {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: var(--muted); font-size: 13px; text-align: center;
+  opacity: .55;
+}
+.cover-empty-hint i { font-size: 42px; font-style: normal; display: block; margin-bottom: 8px; }
+
+/* 右侧文本区：靠右但不贴边，更紧凑 */
+.cover-right {
+  position: absolute;
+  right: 32px; top: 50%;
+  transform: translateY(-50%);
+  width: min(440px, 42vw);
+  z-index: 4;
+  background: var(--panel-bg); backdrop-filter: blur(8px);
+  border-radius: 14px; padding: 22px 24px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .08);
+  border: 1px solid var(--panel-border);
+}
+.cover-eyebrow {
+  color: var(--blue); font-size: 12px; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.cover-title {
+  margin: 10px 0 6px;
+  font-size: clamp(22px, 2.6vw, 34px);
+  line-height: 1.15; letter-spacing: -.02em; font-weight: 600;
+}
+.cover-sub {
+  color: var(--muted); font-size: 13px; line-height: 1.65;
+  margin-bottom: 20px;
+}
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.feature-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 12px;
+  text-align: left; display: flex; gap: 10px; align-items: center;
+  transition: all .18s ease; color: var(--ink);
+}
+.feature-card:hover {
+  border-color: var(--blue); box-shadow: var(--shadow); transform: translateY(-2px);
+}
+.feature-card .feature-icon {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  background: var(--blue-soft); color: var(--blue); font-size: 15px;
+  border-radius: 6px; flex-shrink: 0; font-weight: 700;
+}
+.feature-card h3 { margin: 0 0 2px; font-size: 13px; }
+.feature-card p { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+/* ===== 通用阅读器 ===== */
+.reader-shell { min-height: 100vh; background: var(--surface-soft); position: relative; }
+.reader-topbar {
+  height: 58px; padding: 0 clamp(18px, 4vw, 48px);
+  display: flex; align-items: center; gap: 16px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 40;
+}
+.reader-topbar h1 { font-size: 18px; margin: 0; flex: 1; color: var(--ink); }
+.header-action {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 8px 14px; border-radius: 4px; transition: all .15s ease;
+}
+.header-action:hover { background: var(--surface-soft); }
+.header-action.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.primary-btn, .secondary-btn {
+  border: 0; padding: 10px 18px; border-radius: 4px; font-weight: 600;
+}
+.primary-btn { background: var(--blue); color: #fff; }
+.primary-btn:hover { background: var(--blue-dark); }
+.secondary-btn {
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line);
+}
+.secondary-btn:hover { background: var(--surface-soft); }
+
+.reader-layout {
+  min-height: calc(100vh - 58px);
+  display: grid; grid-template-columns: 280px minmax(0, 1fr);
+  gap: 1px; background: var(--line);
+}
+.ppt-layout {
+  min-height: calc(100vh - 58px);
+  display: grid; grid-template-columns: 280px minmax(0, 1fr) 330px;
+  gap: 1px; background: var(--line);
+}
+.reader-panel {
+  background: var(--surface); min-width: 0;
+  max-height: calc(100vh - 58px); overflow: auto;
+}
+.panel-heading {
+  height: 62px; padding: 0 22px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; background: var(--surface); z-index: 2;
+}
+.panel-heading h2 { margin: 0; font-size: 15px; color: var(--ink); }
+.chapter-tools {
+  display: none; padding: 12px; gap: 8px;
+  border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.chapter-tools.show { display: flex; }
+.tool-btn {
+  flex: 1; min-width: 84px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 8px 5px; font-size: 12px; border-radius: 4px;
+}
+.tool-btn:hover { border-color: var(--blue); color: var(--blue); }
+.toc { padding: 12px; display: grid; gap: 4px; }
+.toc-item {
+  width: 100%; padding: 12px 14px; border: 0;
+  border-left: 3px solid transparent; background: var(--surface);
+  color: var(--ink); text-align: left; line-height: 1.35;
+  border-radius: 0 4px 4px 0;
+}
+.toc-item:hover { background: var(--surface-soft); }
+.toc-item.active {
+  background: var(--blue-soft); border-left-color: var(--blue);
+  color: var(--blue-dark); font-weight: 600;
+}
+.toc-item .source-tag {
+  font-size: 10px; color: var(--muted);
+  border: 1px solid var(--line); padding: 1px 5px; border-radius: 3px;
+  margin-left: 6px; vertical-align: middle;
+}
+.content-panel {
+  padding: 40px clamp(24px, 5vw, 70px);
+  background: var(--surface); overflow: auto;
+}
+.content-kicker { color: var(--blue); font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+.content-title {
+  margin: 0 0 24px; color: var(--ink);
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.15; letter-spacing: -.03em;
+}
+.content-body {
+  max-width: 860px; font-size: 17px; line-height: 1.95;
+  white-space: pre-wrap; word-break: break-word; outline: none;
+  color: var(--ink);
+}
+.content-body[contenteditable="true"] {
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 18px; border-radius: 4px;
+}
+
+/* ===== PDF ===== */
+#pdfContainer { display: none; width: 100%; padding: 20px 20px 60px;
+  background: var(--surface-soft); border-radius: 4px; min-height: 400px; }
+.pdf-loading { padding: 40px; text-align: center; color: var(--muted); font-size: 14px; }
+.pdf-page-wrapper {
+  position: relative; margin: 0 auto 16px;
+  background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+  border-radius: 2px; overflow: hidden;
+}
+.pdf-page-placeholder {
+  display: grid; place-items: center; height: 100%;
+  color: #bbb; font-size: 13px;
+}
+.pdf-canvas { display: block; }
+.draw-canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+.draw-canvas.active { pointer-events: auto; cursor: crosshair; touch-action: none; }
+
+/* ===== 浮动笔记面板 ===== */
+.floating-notes-panel {
+  position: absolute; top: 58px; right: 0; bottom: 0;
+  width: 330px; background: var(--surface);
+  border-left: 1px solid var(--line); z-index: 35;
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .3s cubic-bezier(.2, .9, .4, 1);
+  box-shadow: -12px 0 30px rgba(0, 0, 0, .06);
+  overflow: hidden;
+}
+.floating-notes-panel.open { transform: translateX(0); }
+.floating-notes-panel .panel-heading { position: static; flex-shrink: 0; }
+.floating-notes-panel .notes-area {
+  flex: 1; min-height: 0; width: 100%; border: 0; resize: none;
+  outline: none; padding: 24px; line-height: 1.8;
+  color: var(--ink); background: var(--surface);
+}
+.floating-notes-panel .notes-area:focus { background: var(--surface-soft); }
+.draw-toolbar {
+  display: none; flex-wrap: wrap; gap: 6px; padding: 10px 14px;
+  border-bottom: 1px solid var(--line); align-items: center;
+  background: var(--surface-soft); flex-shrink: 0;
+}
+.draw-toolbar.show { display: flex; }
+.draw-tool-btn {
+  border: 1px solid var(--line); background: var(--surface);
+  border-radius: 4px; width: 34px; height: 34px;
+  display: grid; place-items: center; font-size: 16px;
+  line-height: 1; padding: 0; transition: all .16s ease; color: var(--ink);
+}
+.draw-tool-btn:hover { border-color: var(--blue); color: var(--blue); }
+.draw-tool-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.color-btn {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line);
+  padding: 0; cursor: pointer; transition: all .16s ease;
+}
+.color-btn:hover { transform: scale(1.08); }
+.color-btn.selected { box-shadow: 0 0 0 2px var(--blue); }
+
+/* ===== 知识点清单 ===== */
+.checklist-view { padding: 40px clamp(24px, 6vw, 90px); }
+.checklist-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
+}
+.checklist-header h1 { margin: 0; font-size: 26px; color: var(--ink); }
+.checklist-grid { display: grid; grid-template-columns: 1fr; gap: 18px; max-width: 980px; }
+.chapter-mindmap {
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); padding: 18px 22px;
+}
+.chapter-mindmap h3 {
+  margin: 0 0 12px; font-size: 18px; color: var(--ink);
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.chapter-mindmap h3:hover { color: var(--blue); }
+.mindmap-children {
+  list-style: none; margin: 0; padding-left: 18px;
+  border-left: 2px dashed var(--line);
+}
+.mindmap-item {
+  position: relative; padding: 6px 0 6px 16px;
+  color: var(--ink); cursor: pointer; font-size: 14px;
+}
+.mindmap-item::before {
+  content: ''; position: absolute; left: -18px; top: 16px;
+  width: 14px; height: 1px; background: var(--line);
+}
+.mindmap-item:hover { color: var(--blue); }
+.mindmap-item.level-2 { padding-left: 40px; font-size: 13px; color: var(--muted); }
+.mindmap-item.level-3 { padding-left: 64px; font-size: 12px; color: var(--muted); }
+.empty-outline { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+
+/* ===== PPT ===== */
+.ppt-images { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; }
+.ppt-images img {
+  max-width: 100%; max-height: 360px;
+  border: 1px solid var(--line); border-radius: 4px;
+}
+
+/* ===== 占位页 ===== */
+.placeholder-view { padding: 80px 24px; text-align: center; color: var(--muted); font-size: 16px; }
+
+/* ===== 弹窗 ===== */
+.modal {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, .35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  place-items: center; padding: 20px;
+}
+.modal.show { display: grid; }
+.modal-card {
+  width: min(430px, 100%); background: var(--surface);
+  padding: 30px; box-shadow: 0 24px 70px rgba(0, 0, 0, .25);
+  max-height: 90vh; overflow: auto; border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.modal-card h2 { margin-top: 0; color: var(--ink); }
+.modal-card input, .modal-card textarea {
+  width: 100%; padding: 12px; border: 1px solid var(--line);
+  margin: 12px 0 18px; font: inherit; line-height: 1.7;
+  background: var(--surface-soft); color: var(--ink); border-radius: 4px;
+}
+.modal-card textarea { min-height: 160px; resize: vertical; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 8px 0;
+}
+.settings-row label { color: var(--ink); font-size: 13px; }
+.settings-row input[type=range] { flex: 1; max-width: 200px; }
+.settings-divider {
+  border: 0; border-top: 1px solid var(--line); margin: 18px 0;
+}
+.settings-grid { display: grid; gap: 10px; }
+.dev-only { display: none; }
+body.dev-mode .dev-only { display: block; }
+#devPasswordModal { z-index: 140; }
+.cover-image-list {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin: 10px 0 14px;
+}
+.cover-thumb {
+  position: relative; aspect-ratio: 3/4;
+  border: 1px solid var(--line); border-radius: 4px;
+  overflow: hidden; background: var(--surface-soft);
+}
+.cover-thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.cover-thumb .thumb-remove {
+  position: absolute; top: 2px; right: 2px;
+  background: rgba(0, 0, 0, .7); color: #fff;
+  border: 0; width: 20px; height: 20px;
+  border-radius: 50%; font-size: 12px; line-height: 1; padding: 0;
+}
+
+#toast {
+  position: fixed; left: 50%; bottom: 30px;
+  transform: translate(-50%, 20px);
+  background: rgba(0, 0, 0, .82); color: #fff;
+  padding: 10px 18px; border-radius: 4px; font-size: 13px;
+  opacity: 0; pointer-events: none;
+  transition: all .25s ease; z-index: 300;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1100px) {
+  .cover-right { right: 20px; width: min(400px, 44vw); }
+  .cover-image-wrap { left: 6%; width: 60%; }
+}
+@media (max-width: 900px) {
+  .cover-layout { height: auto; min-height: 100vh; }
+  .cover-left { position: relative; left: auto; top: auto; bottom: auto;
+    width: 100%; padding: 16px; flex-direction: row; align-items: center;
+    justify-content: space-between; }
+  .cover-left-actions { margin-top: 0; flex-direction: row; }
+  .cover-image-wrap {
+    position: relative; left: auto; top: auto;
+    transform: none; width: 100%; height: 42vh; margin-top: 80px;
+  }
+  .cover-right {
+    position: relative; right: auto; top: auto;
+    transform: none; width: auto; margin: 16px;
+  }
+  .reader-layout, .ppt-layout { grid-template-columns: 240px 1fr; }
+  .ppt-layout .notes-panel { grid-column: 1 / -1; max-height: none; }
+}
+@media (max-width: 680px) {
+  .feature-grid { grid-template-columns: 1fr; }
+  .reader-layout, .ppt-layout { grid-template-columns: 1fr; }
+  .reader-panel { max-height: none; }
+  .toc-panel { max-height: 260px; }
+  .content-panel { padding: 32px 20px; }
+  .floating-notes-panel { width: 86vw; }
+}
+</style>
+</head>
+<body>
+
+<!-- 封面 -->
+<div id="homeView" class="view active">
+  <div class="cover-layout">
+    <aside class="cover-left">
+      <div class="cover-left-brand">
+        <span class="brand-mark"></span> 大数据学习中心
+      </div>
+      <div class="cover-left-actions">
+        <button class="cover-side-btn open-settings" id="settingsBtn"><i>⚙</i> 设置</button>
+        <button class="cover-side-btn" id="aboutBtn"><i>ⓘ</i> 关于</button>
+      </div>
+    </aside>
+
+    <div class="cover-character">
+      <div class="cover-image-wrap" id="coverImageWrap">
+        <div class="cover-empty-hint" id="coverEmptyHint">
+          <i>🖼</i>
+          <div>封面图片位<br><small style="opacity:.7;">开发者模式下点击设置</small></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="cover-right">
+      <div class="cover-eyebrow">学习工作台 · 大数据</div>
+      <h1 class="cover-title">把教材内容，整理成可持续学习的知识空间。</h1>
+      <p class="cover-sub">清晰阅读教材、记录重点、管理章节，构建属于你的大数据知识体系。</p>
+      <div class="feature-grid">
+        <button class="feature-card" data-feature="reader">
+          <span class="feature-icon">📖</span>
+          <div><h3>教材内容阅读</h3><p>PDF 滚动阅读 · 笔记 · 画笔</p></div>
+        </button>
+        <button class="feature-card" data-feature="checklist">
+          <span class="feature-icon">✓</span>
+          <div><h3>知识点清单</h3><p>按章节自动生成思维导读</p></div>
+        </button>
+        <button class="feature-card" data-feature="ppt">
+          <span class="feature-icon">▣</span>
+          <div><h3>模块三 · PPT</h3><p>.pptx 幻灯片展示</p></div>
+        </button>
+        <button class="feature-card" data-feature="module4">
+          <span class="feature-icon">▦</span>
+          <div><h3>模块四</h3><p>待补充</p></div>
+        </button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 阅读器 -->
+<div id="readerView" class="view reader-shell">
+  <header class="reader-topbar">
+    <button class="secondary-btn go-back">← 返回</button>
+    <h1>教材知识阅读</h1>
+    <button class="header-action" id="toggleNotesBtn">📝 笔记</button>
+    <button class="header-action open-settings">设置</button>
+  </header>
+  <div class="reader-layout">
+    <aside class="reader-panel toc-panel">
+      <div class="panel-heading"><h2>教材目录</h2><span id="chapterCount">0 章</span></div>
+      <div class="chapter-tools" id="chapterTools">
+        <button class="tool-btn" id="addChapterBtn">新增章节</button>
+        <button class="tool-btn" id="deleteChapterBtn">删除章节</button>
+        <button class="tool-btn" id="importChapterBtn">导入文本</button>
+        <input type="file" id="chapterFileInput" accept=".txt,.md,text/plain,text/markdown" hidden>
+      </div>
+      <div class="toc" id="toc"></div>
+    </aside>
+    <main class="reader-panel content-panel" id="readerContentPanel">
+      <div class="content-kicker">教材正文</div>
+      <h2 class="content-title" id="contentTitle">—</h2>
+      <div class="content-body" id="contentBody"></div>
+      <div id="pdfContainer"></div>
+    </main>
+  </div>
+  <aside class="floating-notes-panel" id="notesPanel">
+    <div class="panel-heading">
+      <h2>学习笔记</h2>
+      <button class="secondary-btn" id="closeNotesBtn" style="padding:4px 10px;">×</button>
+    </div>
+    <div class="draw-toolbar" id="drawToolbar">
+      <button class="draw-tool-btn" id="penToolBtn" title="画笔">✏️</button>
+      <button class="draw-tool-btn" id="eraserToolBtn" title="橡皮擦">🧽</button>
+      <button class="color-btn selected" data-color="#e74c3c" style="background:#e74c3c"></button>
+      <button class="color-btn" data-color="#2d7ff9" style="background:#2d7ff9"></button>
+      <button class="color-btn" data-color="#222222" style="background:#222222"></button>
+      <button class="color-btn" data-color="#27ae60" style="background:#27ae60"></button>
+      <button class="color-btn" data-color="#f1c40f" style="background:#f1c40f"></button>
+      <button class="draw-tool-btn" id="clearPageBtn" title="清除本页">🧹</button>
+      <button class="draw-tool-btn" id="clearAllAnnotBtn" title="清除全部">🗑️</button>
+    </div>
+    <textarea class="notes-area" id="notesArea" placeholder="记录当前章节的重点、疑问或复习提示……"></textarea>
+  </aside>
+</div>
+
+<!-- 知识点清单 -->
+<div id="checklistView" class="view">
+  <header class="reader-topbar">
+    <button class="secondary-btn go-back">← 返回</button>
+    <h1>知识点清单 · 章节思维导读</h1>
+    <button class="header-action open-settings">设置</button>
+  </header>
+  <div class="checklist-view">
+    <div class="checklist-header"><h1>全部章节思维导读</h1></div>
+    <div class="checklist-grid" id="checklistGrid"></div>
+  </div>
+</div>
+
+<!-- PPT -->
+<div id="pptView" class="view reader-shell">
+  <header class="reader-topbar">
+    <button class="secondary-btn go-back">← 返回</button>
+    <h1>模块三 · PPT 展示</h1>
+    <button class="header-action open-settings">设置</button>
+  </header>
+  <div class="ppt-layout">
+    <aside class="reader-panel toc-panel">
+      <div class="panel-heading"><h2>幻灯片目录</h2><span id="slideCount">0 页</span></div>
+      <div class="chapter-tools" id="pptTools">
+        <button class="tool-btn" id="importPptBtn">导入 PPT</button>
+        <button class="tool-btn" id="addSlideBtn">新增幻灯片</button>
+        <button class="tool-btn" id="deleteSlideBtn">删除当前</button>
+        <input type="file" id="pptFileInput" accept=".pptx" hidden>
+      </div>
+      <div class="toc" id="pptList"></div>
+    </aside>
+    <main class="reader-panel content-panel">
+      <div class="content-kicker">幻灯片</div>
+      <h2 class="content-title" id="pptTitle">—</h2>
+      <div class="content-body" id="pptContent"></div>
+      <div class="ppt-images" id="pptImages"></div>
+    </main>
+    <aside class="reader-panel notes-panel">
+      <div class="panel-heading"><h2>幻灯片备注</h2><span>自动保存</span></div>
+      <textarea class="notes-area" id="pptNotes" placeholder="记录本页讲解要点……" style="width:100%;min-height:calc(100vh - 122px);border:0;resize:none;outline:none;padding:24px;line-height:1.8;background:var(--surface);color:var(--ink);"></textarea>
+    </aside>
+  </div>
+</div>
+
+<!-- 模块四 -->
+<div id="placeholderView" class="view">
+  <header class="reader-topbar">
+    <button class="secondary-btn go-back">← 返回</button>
+    <h1>模块四</h1>
+  </header>
+  <div class="placeholder-view">模块四 · 待补充</div>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal" id="aboutModal">
+  <div class="modal-card">
+    <h2>关于</h2>
+    <p>大数据学习中心 · 本地教材阅读工作台</p>
+    <p><strong>开发者：</strong>A、B、C</p>
+    <p style="color:var(--muted);font-size:13px;">版本 2.0</p>
+    <div class="modal-actions"><button class="primary-btn" id="aboutCloseBtn">关闭</button></div>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-card" style="width:min(540px,100%)">
+    <h2>设置</h2>
+    <div class="settings-row">
+      <div>
+        <strong>开发者模式</strong>
+        <div id="devStatusText" style="color:var(--muted);font-size:13px;">未开启</div>
+      </div>
+      <button class="secondary-btn" id="devModeToggleBtn">开启开发者模式</button>
+    </div>
+    <hr class="settings-divider">
+    <div class="settings-grid">
+      <button class="secondary-btn" id="exportDataBtn">导出全部数据 (JSON)</button>
+      <button class="secondary-btn" id="importDataBtn">导入数据 (JSON)</button>
+      <input type="file" id="importDataInput" accept="application/json,.json" hidden>
+      <button class="secondary-btn" id="refreshRemoteBtn">刷新远程仓库章节</button>
+      <button class="secondary-btn dev-only" id="resetChaptersBtn">重置本地章节为空</button>
+      <button class="secondary-btn dev-only" id="clearAllDataBtn" style="color:#e5484d;border-color:#e5484d;">清除全部本地数据</button>
+    </div>
+    <div class="modal-actions" style="margin-top:20px;">
+      <button class="primary-btn" id="settingsCloseBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="devPasswordModal">
+  <div class="modal-card">
+    <h2>开发者验证</h2>
+    <p style="color:var(--muted);font-size:13px;">请输入开发者密码。</p>
+    <input id="devPasswordInput" type="password" placeholder="输入密码" autocomplete="off">
+    <div class="modal-actions">
+      <button class="secondary-btn" id="devCancelBtn">取消</button>
+      <button class="primary-btn" id="devSubmitBtn">验证</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="addChapterModal">
+  <div class="modal-card" style="width:min(680px,100%)">
+    <h2>新增章节</h2>
+    <input id="newChapterTitle" placeholder="章节标题">
+    <div style="display:flex;gap:10px;align-items:center;margin:10px 0 16px;flex-wrap:wrap;">
+      <button class="secondary-btn" id="choosePdfBtn">选择 PDF 文件</button>
+      <span id="pdfFileName" style="color:var(--muted);font-size:13px;">未选择</span>
+      <input type="file" id="newChapterPdfInput" accept="application/pdf,.pdf" hidden>
+    </div>
+    <textarea id="newChapterContent" placeholder="可选：不导入 PDF 时可粘贴文本内容"></textarea>
+    <div class="modal-actions">
+      <button class="secondary-btn" id="addChapterCancelBtn">取消</button>
+      <button class="primary-btn" id="addChapterConfirmBtn">确定新增</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="addSlideModal">
+  <div class="modal-card" style="width:min(680px,100%)">
+    <h2>新增幻灯片</h2>
+    <input id="newSlideTitle" placeholder="幻灯片标题">
+    <textarea id="newSlideContent" placeholder="幻灯片正文……"></textarea>
+    <div class="modal-actions">
+      <button class="secondary-btn" id="addSlideCancelBtn">取消</button>
+      <button class="primary-btn" id="addSlideConfirmBtn">确定新增</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="coverManagerModal">
+  <div class="modal-card" style="width:min(560px,100%)">
+    <h2>封面图片管理</h2>
+    <div class="cover-image-list" id="coverImageList"></div>
+    <button class="secondary-btn" id="addCoverImageBtn" style="width:100%;">+ 添加图片</button>
+    <hr class="settings-divider">
+    <div class="settings-row">
+      <label>水平位置 <span id="imgXVal">8</span>%</label>
+      <input type="range" id="imgXRange" min="0" max="100" value="8">
+    </div>
+    <div class="settings-row">
+      <label>垂直位置 <span id="imgYVal">50</span>%</label>
+      <input type="range" id="imgYRange" min="0" max="100" value="50">
+    </div>
+    <div class="settings-row">
+      <label>大小 <span id="imgWVal">56</span>%</label>
+      <input type="range" id="imgWRange" min="20" max="90" value="56">
+    </div>
+    <div class="settings-row">
+      <label>循环间隔 <span id="imgIntervalVal">4</span> 秒</label>
+      <input type="range" id="imgIntervalRange" min="1" max="15" value="4">
+    </div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="primary-btn" id="coverManagerCloseBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+</script>
+
+<script>
+(function() {
+  // ===================== 常量 =====================
+  const LOCAL_CHAPTERS_KEY = 'bd_local_chapters_v5';
+  const REMOTE_CHAPTERS_CACHE = 'bd_remote_chapters_v5';
+  const NOTES_PREFIX = 'bd_note_v5_';
+  const ANNOT_PREFIX = 'bd_annot_v5_';
+  const PPT_LOCAL_KEY = 'bd_ppt_local_v5';
+  const PPT_REMOTE_META = 'bd_ppt_remote_v5';
+  const COVER_CONFIG_KEY = 'bd_cover_config_v5';
+  const DEV_MODE_KEY = 'bd_dev_mode_v5';
+  const DEV_PASSWORD = '1225';
+
+  const BOOKS_DIR = 'books';
+  const SLIDES_DIR = 'slides';
+
+  // ===================== 状态 =====================
+  let localChapters = [];
+  let remoteChapters = [];
+  let chapters = [];
+  let slides = [];
+  let devMode = false;
+  let currentChapterId = null;
+  let currentSlideId = null;
+
+  let annotations = { pages: {} };
+  let currentTool = null;
+  let penColor = '#e74c3c';
+  let drawingEnabled = false;
+  let currentStroke = null;
+  let pdfObserver = null;
+  let pdfRenderToken = 0;
+
+  let coverConfig = {
+    positionX: 8,
+    positionY: 50,
+    width: 56,
+    interval: 4000,
+    imageIds: []
+  };
+  let coverCarouselTimer = null;
+  let coverSlideIndex = 0;
+
+  // ===================== DOM =====================
+  const $ = (id) => document.getElementById(id);
+  const homeView = $('homeView');
+  const readerView = $('readerView');
+  const checklistView = $('checklistView');
+  const pptView = $('pptView');
+  const placeholderView = $('placeholderView');
+
+  const tocEl = $('toc');
+  const chapterCountEl = $('chapterCount');
+  const chapterTools = $('chapterTools');
+  const contentTitleEl = $('contentTitle');
+  const contentBodyEl = $('contentBody');
+  const pdfContainer = $('pdfContainer');
+  const notesPanel = $('notesPanel');
+  const notesArea = $('notesArea');
+  const toggleNotesBtn = $('toggleNotesBtn');
+  const closeNotesBtn = $('closeNotesBtn');
+  const drawToolbar = $('drawToolbar');
+
+  const checklistGridEl = $('checklistGrid');
+  const pptListEl = $('pptList');
+  const slideCountEl = $('slideCount');
+  const pptToolsEl = $('pptTools');
+  const pptTitleEl = $('pptTitle');
+  const pptContentEl = $('pptContent');
+  const pptImagesEl = $('pptImages');
+  const pptNotesEl = $('pptNotes');
+
+  const coverImageWrap = $('coverImageWrap');
+  const coverEmptyHint = $('coverEmptyHint');
+
+  // ===================== 工具 =====================
+  function showToast(msg) {
+    let el = $('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  async function fetchJSON(url) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) { return null; }
+  }
+
+  // ===================== IndexedDB =====================
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('BigDataDB', 2);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs');
+        if (!db.objectStoreNames.contains('coverImages')) db.createObjectStore('coverImages');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function dbPut(store, key, value) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function dbGet(store, key) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function dbDelete(store, key) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function dbGetAllKeys(store) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).getAllKeys();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  // ===================== 本地章节 =====================
+  function loadLocalChapters() {
+    try {
+      const raw = localStorage.getItem(LOCAL_CHAPTERS_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.map(c => ({ ...c, source: 'local' }));
+      }
+    } catch (e) {}
+    return [];
+  }
+  function saveLocalChapters() {
+    const toSave = localChapters.map(c => {
+      const copy = { ...c };
+      delete copy.source;
+      return copy;
+    });
+    try { localStorage.setItem(LOCAL_CHAPTERS_KEY, JSON.stringify(toSave)); }
+    catch (e) { showToast('保存本地章节失败'); }
+  }
+
+  // ===================== 远程章节 =====================
+  async function loadRemoteChapters() {
+    const manifest = await fetchJSON(BOOKS_DIR + '/manifest.json');
+    if (!manifest || !Array.isArray(manifest.chapters)) {
+      remoteChapters = [];
+      return;
+    }
+    remoteChapters = manifest.chapters.map((item, i) => ({
+      id: 'remote-book-' + (item.id || i),
+      title: item.title || ('第 ' + (i + 1) + ' 章'),
+      type: 'pdf',
+      source: 'remote',
+      remotePath: BOOKS_DIR + '/' + item.file,
+      file: item.file,
+      outline: null
+    }));
+
+    // 恢复已解析的 outline
+    try {
+      const cache = JSON.parse(localStorage.getItem(REMOTE_CHAPTERS_CACHE) || '{}');
+      remoteChapters.forEach(c => {
+        if (cache[c.id] && Array.isArray(cache[c.id].outline)) {
+          c.outline = cache[c.id].outline;
+        }
+      });
+    } catch (e) {}
+  }
+  function saveRemoteOutlineCache(chapterId, outline) {
+    try {
+      const cache = JSON.parse(localStorage.getItem(REMOTE_CHAPTERS_CACHE) || '{}');
+      cache[chapterId] = { outline };
+      localStorage.setItem(REMOTE_CHAPTERS_CACHE, JSON.stringify(cache));
+    } catch (e) {}
+  }
+
+  // ===================== 合并章节 =====================
+  function rebuildChapters() {
+    chapters = [...remoteChapters, ...localChapters];
+  }
+
+  // ===================== 路由 =====================
+  function showView(which) {
+    homeView.classList.toggle('active', which === 'home');
+    readerView.classList.toggle('active', which === 'reader');
+    checklistView.classList.toggle('active', which === 'checklist');
+    pptView.classList.toggle('active', which === 'ppt');
+    placeholderView.classList.toggle('active', which === 'placeholder');
+  }
+
+  function navigateTo(route) {
+    const target = route === 'home' ? '' : '#/' + route;
+    if (location.hash === target) renderByHash();
+    else location.hash = target;
+  }
+
+  function goBack() {
+    if (history.length > 1 && location.hash) history.back();
+    else location.hash = '';
+  }
+
+  function renderByHash() {
+    const hash = location.hash || '';
+    const route = hash.replace(/^#\/?/, '').split('?')[0];
+    if (route === 'reader') {
+      showView('reader');
+      if (!currentChapterId && chapters.length) selectChapter(chapters[0].id);
+      else if (currentChapterId) selectChapter(currentChapterId, true);
+    } else if (route === 'checklist') {
+      showView('checklist');
+      renderChecklist();
+    } else if (route === 'ppt') {
+      showView('ppt');
+      if (!currentSlideId && slides.length) selectSlide(slides[0].id);
+    } else if (route === 'module4') {
+      showView('placeholder');
+    } else {
+      showView('home');
+    }
+  }
+  window.addEventListener('hashchange', renderByHash);
+
+  // ===================== 目录渲染 =====================
+  function renderTOC() {
+    tocEl.innerHTML = '';
+    if (!chapters.length) {
+      const p = document.createElement('p');
+      p.style.color = 'var(--muted)'; p.style.padding = '12px';
+      p.textContent = '暂无章节';
+      tocEl.appendChild(p);
+    }
+    chapters.forEach((ch, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'toc-item' + (ch.id === currentChapterId ? ' active' : '');
+      let html = ch.title || `第 ${i + 1} 章`;
+      if (ch.source === 'remote') html += '<span class="source-tag">仓库</span>';
+      btn.innerHTML = html;
+      btn.addEventListener('click', () => selectChapter(ch.id));
+      tocEl.appendChild(btn);
+    });
+    chapterCountEl.textContent = `${chapters.length} 章`;
+  }
+
+  // ===================== 选中章节 =====================
+  async function selectChapter(id, force) {
+    if (!force && id === currentChapterId) return;
+    const ch = chapters.find(c => c.id === id);
+    if (!ch) {
+      currentChapterId = null;
+      contentTitleEl.textContent = '—';
+      contentBodyEl.textContent = '暂无章节。请在开发者模式下新增。';
+      contentBodyEl.style.display = 'block';
+      contentBodyEl.contentEditable = 'false';
+      pdfContainer.style.display = 'none';
+      notesArea.value = '';
+      drawToolbar.classList.remove('show');
+      renderTOC();
+      return;
+    }
+
+    currentChapterId = id;
+    contentTitleEl.textContent = ch.title || '';
+    notesArea.value = localStorage.getItem(NOTES_PREFIX + id) || '';
+
+    if (ch.type === 'pdf') {
+      contentBodyEl.style.display = 'none';
+      pdfContainer.style.display = 'block';
+      drawToolbar.classList.add('show');
+      renderPdfChapter(ch);
+    } else {
+      pdfContainer.style.display = 'none';
+      pdfContainer.innerHTML = '';
+      contentBodyEl.style.display = 'block';
+      contentBodyEl.textContent = ch.content || '';
+      drawToolbar.classList.remove('show');
+      contentBodyEl.contentEditable = devMode ? 'true' : 'false';
+      contentBodyEl.style.boxShadow = devMode ? 'inset 0 0 0 1px var(--line)' : 'none';
+    }
+    renderTOC();
+    updateDrawCanvasPointerEvents();
+  }
+
+  contentBodyEl.addEventListener('input', () => {
+    if (!devMode || !currentChapterId) return;
+    const ch = chapters.find(c => c.id === currentChapterId);
+    if (ch && ch.type !== 'pdf') {
+      ch.content = contentBodyEl.textContent;
+      if (ch.source === 'local') saveLocalChapters();
+    }
+  });
+  notesArea.addEventListener('input', () => {
+    if (!currentChapterId) return;
+    localStorage.setItem(NOTES_PREFIX + currentChapterId, notesArea.value);
+  });
+
+  // ===================== 新增/删除章节 =====================
+  let pendingPdfFile = null;
+  const newChapterPdfInput = $('newChapterPdfInput');
+  const pdfFileNameEl = $('pdfFileName');
+
+  $('addChapterBtn').addEventListener('click', () => {
+    if (!devMode) { showToast('请先在设置中开启开发者模式'); return; }
+    pendingPdfFile = null;
+    $('newChapterTitle').value = '';
+    $('newChapterContent').value = '';
+    pdfFileNameEl.textContent = '未选择';
+    newChapterPdfInput.value = '';
+    openModal($('addChapterModal'));
+    setTimeout(() => $('newChapterTitle').focus(), 50);
+  });
+  $('addChapterCancelBtn').addEventListener('click', () => closeModal($('addChapterModal')));
+  $('choosePdfBtn').addEventListener('click', () => newChapterPdfInput.click());
+  newChapterPdfInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    pendingPdfFile = file;
+    pdfFileNameEl.textContent = file.name;
+  });
+
+  $('addChapterConfirmBtn').addEventListener('click', async () => {
+    const title = $('newChapterTitle').value.trim();
+    const textContent = $('newChapterContent').value;
+    if (!title) { showToast('请输入章节标题'); return; }
+
+    const id = 'local-chapter-' + Date.now();
+
+    if (pendingPdfFile) {
+      try {
+        showToast('正在保存 PDF...');
+        const buf = await pendingPdfFile.arrayBuffer();
+        await dbPut('pdfs', id, buf);
+        const ch = { id, title, type: 'pdf', source: 'local', pdfKey: id, content: '', outline: null };
+        localChapters.push(ch);
+        saveLocalChapters();
+        rebuildChapters();
+        closeModal($('addChapterModal'));
+        renderTOC();
+        selectChapter(id);
+
+        setTimeout(async () => {
+          try {
+            const outline = await extractPdfOutline(buf.slice(0));
+            const target = localChapters.find(c => c.id === id);
+            if (target) {
+              target.outline = outline;
+              saveLocalChapters();
+              if (checklistView.classList.contains('active')) renderChecklist();
+            }
+          } catch (e) {}
+        }, 300);
+        showToast('PDF 章节已新增');
+      } catch (err) {
+        alert('保存 PDF 失败：' + err.message);
+      }
+    } else if (textContent.trim()) {
+      const ch = { id, title, type: 'text', source: 'local', content: textContent, nodes: [] };
+      localChapters.push(ch);
+      saveLocalChapters();
+      rebuildChapters();
+      closeModal($('addChapterModal'));
+      renderTOC();
+      selectChapter(id);
+      showToast('文本章节已新增');
+    } else {
+      showToast('请选择 PDF 文件或填写文本内容');
+    }
+  });
+
+  $('deleteChapterBtn').addEventListener('click', async () => {
+    if (!devMode) return;
+    if (!currentChapterId) return;
+    const ch = chapters.find(c => c.id === currentChapterId);
+    if (!ch) return;
+    if (ch.source === 'remote') {
+      alert('仓库章节请在 GitHub 仓库中删除对应文件和 manifest.json 条目，然后刷新页面。');
+      return;
+    }
+    if (!confirm('确定删除当前章节？')) return;
+    try {
+      await dbDelete('pdfs', ch.pdfKey || ch.id);
+    } catch (e) {}
+    localStorage.removeItem(NOTES_PREFIX + currentChapterId);
+    localStorage.removeItem(ANNOT_PREFIX + currentChapterId);
+    localChapters = localChapters.filter(c => c.id !== currentChapterId);
+    saveLocalChapters();
+    rebuildChapters();
+    renderTOC();
+    if (chapters.length) selectChapter(chapters[0].id, true);
+    else selectChapter(null);
+    showToast('章节已删除');
+  });
+
+  $('importChapterBtn').addEventListener('click', () => {
+    if (!devMode) { showToast('请先在设置中开启开发者模式'); return; }
+    $('chapterFileInput').click();
+  });
+  $('chapterFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const id = 'local-chapter-' + Date.now();
+      const title = file.name.replace(/\.(txt|md)$/i, '');
+      localChapters.push({ id, title, type: 'text', source: 'local', content: ev.target.result, nodes: [] });
+      saveLocalChapters();
+      rebuildChapters();
+      renderTOC();
+      selectChapter(id);
+      showToast('文本已导入');
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // ===================== PDF 渲染 =====================
+  async function getPdfArrayBuffer(chapter) {
+    if (chapter.source === 'local') {
+      return await dbGet('pdfs', chapter.pdfKey || chapter.id);
+    } else {
+      const cacheKey = 'remote-' + chapter.id;
+      let cached = await dbGet('pdfs', cacheKey);
+      if (cached) return cached;
+      try {
+        const res = await fetch(chapter.remotePath);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        await dbPut('pdfs', cacheKey, buf);
+        return buf;
+      } catch (e) {
+        throw new Error('无法加载远程 PDF：' + e.message);
+      }
+    }
+  }
+
+  async function renderPdfChapter(chapter) {
+    const token = ++pdfRenderToken;
+    if (!window.pdfjsLib) {
+      pdfContainer.innerHTML = '<div class="pdf-loading">PDF.js 未加载，请检查网络</div>';
+      return;
+    }
+    pdfContainer.innerHTML = '<div class="pdf-loading">正在加载 PDF...</div>';
+
+    let buffer;
+    try {
+      buffer = await getPdfArrayBuffer(chapter);
+    } catch (e) {
+      if (token !== pdfRenderToken) return;
+      pdfContainer.innerHTML = `<div class="pdf-loading">${e.message}</div>`;
+      return;
+    }
+    if (token !== pdfRenderToken) return;
+    if (!buffer) {
+      pdfContainer.innerHTML = '<div class="pdf-loading">未找到 PDF 文件，请重新导入</div>';
+      return;
+    }
+
+    let pdf;
+    try {
+      pdf = await pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+    } catch (e) {
+      pdfContainer.innerHTML = '<div class="pdf-loading">PDF 解析失败</div>';
+      return;
+    }
+    if (token !== pdfRenderToken) return;
+
+    annotations = loadAnnotations(chapter.id);
+
+    const containerWidth = Math.max(pdfContainer.clientWidth - 40, 360);
+    const firstPage = await pdf.getPage(1);
+    const baseVp = firstPage.getViewport({ scale: 1 });
+    const scale = containerWidth / baseVp.width;
+    const pageHeight = baseVp.height * scale;
+
+    pdfContainer.innerHTML = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'pdf-page-wrapper';
+      wrapper.dataset.page = i;
+      wrapper.style.width = containerWidth + 'px';
+      wrapper.style.height = pageHeight + 'px';
+      wrapper.innerHTML = `<div class="pdf-page-placeholder">第 ${i} 页</div>`;
+      pdfContainer.appendChild(wrapper);
+    }
+
+    if (pdfObserver) { pdfObserver.disconnect(); pdfObserver = null; }
+
+    const currentToken = token;
+    pdfObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const wrapper = entry.target;
+        if (wrapper.dataset.rendered === '1') return;
+        wrapper.dataset.rendered = '1';
+        renderPdfPage(pdf, parseInt(wrapper.dataset.page), wrapper, scale, currentToken, chapter);
+      });
+    }, { root: pdfContainer, rootMargin: '300px' });
+    pdfContainer.querySelectorAll('.pdf-page-wrapper').forEach(w => pdfObserver.observe(w));
+
+    // 若无 outline，后台解析
+    if (!chapter.outline || !chapter.outline.length) {
+      setTimeout(async () => {
+        try {
+          const outline = await extractPdfOutline(buffer.slice(0));
+          if (outline.length) {
+            chapter.outline = outline;
+            if (chapter.source === 'local') saveLocalChapters();
+            else saveRemoteOutlineCache(chapter.id, outline);
+            if (checklistView.classList.contains('active')) renderChecklist();
+          }
+        } catch (e) {}
+      }, 500);
+    }
+  }
+
+  async function renderPdfPage(pdf, pageNum, wrapper, scale, token, chapter) {
+    if (token !== pdfRenderToken) return;
+    try {
+      const page = await pdf.getPage(pageNum);
+      if (token !== pdfRenderToken) return;
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.className = 'pdf-canvas';
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      if (token !== pdfRenderToken) return;
+
+      wrapper.innerHTML = '';
+      wrapper.style.width = canvas.width + 'px';
+      wrapper.style.height = canvas.height + 'px';
+      wrapper.appendChild(canvas);
+
+      const drawCanvas = document.createElement('canvas');
+      drawCanvas.width = canvas.width;
+      drawCanvas.height = canvas.height;
+      drawCanvas.className = 'draw-canvas';
+      drawCanvas.dataset.page = pageNum;
+      wrapper.appendChild(drawCanvas);
+
+      bindDrawEvents(drawCanvas, pageNum);
+      const ops = (annotations.pages[pageNum] && annotations.pages[pageNum].ops) || [];
+      drawOpsOnCanvas(drawCanvas, ops);
+      if (drawingEnabled && currentTool) drawCanvas.classList.add('active');
+    } catch (e) {}
+  }
+
+  // ===================== 大纲解析 =====================
+  function parseOutline(content) {
+    const lines = (content || '').split(/\r?\n/);
+    const items = []; const seen = new Set();
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line || /^=====/.test(line)) continue;
+      let m = line.match(/^(\d+(?:\.\d+)+)[\.、]?\s*(.*)$/);
+      if (m) {
+        const num = m[1]; const title = (m[2] || '').trim();
+        if (title.length > 100) continue;
+        const level = num.split('.').length - 1;
+        const text = num + (title ? ' ' + title : '');
+        if (!seen.has(text)) { seen.add(text); items.push({ level, title: text }); }
+        continue;
+      }
+      m = line.match(/^第[一二三四五六七八九十百千0-9]+节[\s、\.]*(.*)$/);
+      if (m && !seen.has(line)) { seen.add(line); items.push({ level: 1, title: line }); continue; }
+      m = line.match(/^[一二三四五六七八九十]+、\s*(.*)$/);
+      if (m && !seen.has(line)) { seen.add(line); items.push({ level: 1, title: line }); continue; }
+      m = line.match(/^（[一二三四五六七八九十]+）\s*(.*)$/);
+      if (m && !seen.has(line)) { seen.add(line); items.push({ level: 2, title: line }); }
+    }
+    return items;
+  }
+
+  function extractOutlineFromText(text) {
+    const items = []; const seen = new Set();
+    const re = /(\d+(?:\.\d+)+)[\.、\s]*([^\n]{0,50})/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const num = m[1];
+      let title = (m[2] || '').trim();
+      if (!title) continue;
+      title = title.replace(/[，。；;,.].*$/, '').trim();
+      if (!title) continue;
+      const level = num.split('.').length - 1;
+      const line = num + ' ' + title;
+      if (!seen.has(line)) { seen.add(line); items.push({ level, title: line }); }
+    }
+    return items;
+  }
+
+  async function extractPdfOutline(arrayBuffer) {
+    if (!window.pdfjsLib) return [];
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let fullText = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const pageText = content.items.map(item => item.str || '').join(' ');
+      fullText += pageText + '\n';
+    }
+    return extractOutlineFromText(fullText);
+  }
+
+  // ===================== 知识点清单 =====================
+  function renderChecklist() {
+    checklistGridEl.innerHTML = '';
+    if (!chapters.length) {
+      const p = document.createElement('p');
+      p.className = 'empty-outline';
+      p.textContent = '暂无章节。请先在教材阅读中新增章节。';
+      checklistGridEl.appendChild(p);
+      return;
+    }
+    chapters.forEach(ch => {
+      const card = document.createElement('div');
+      card.className = 'chapter-mindmap';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = ch.title || '未命名章节';
+      h3.addEventListener('click', () => {
+        navigateTo('reader');
+        setTimeout(() => selectChapter(ch.id), 100);
+      });
+      card.appendChild(h3);
+
+      let outline = Array.isArray(ch.outline) && ch.outline.length ? ch.outline
+        : (ch.content ? parseOutline(ch.content) : []);
+
+      if (outline.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'mindmap-children';
+        outline.forEach(item => {
+          const li = document.createElement('li');
+          li.className = 'mindmap-item level-' + Math.min(item.level || 1, 3);
+          li.textContent = item.title;
+          li.addEventListener('click', () => {
+            navigateTo('reader');
+            setTimeout(() => selectChapter(ch.id), 100);
+          });
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      } else {
+        const p = document.createElement('p');
+        p.className = 'empty-outline';
+        p.textContent = '暂无小节标题。' + (ch.type === 'pdf' ? '（打开本章节一次将自动解析）' : '');
+        card.appendChild(p);
+      }
+      checklistGridEl.appendChild(card);
+    });
+  }
+
+  // ===================== 笔迹 =====================
+  function loadAnnotations(chapterId) {
+    try {
+      const raw = localStorage.getItem(ANNOT_PREFIX + chapterId);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.pages) return parsed;
+      }
+    } catch (e) {}
+    return { pages: {} };
+  }
+  function saveAnnotations() {
+    if (!currentChapterId) return;
+    try { localStorage.setItem(ANNOT_PREFIX + currentChapterId, JSON.stringify(annotations)); }
+    catch (e) { showToast('笔迹保存失败（空间不足）'); }
+  }
+  function drawOpsOnCanvas(canvas, ops) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!ops || !ops.length) return;
+    ops.forEach(op => {
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = op.type === 'erase' ? 24 : (op.size || 4);
+      ctx.strokeStyle = op.type === 'erase' ? '#000' : (op.color || '#000');
+      ctx.globalCompositeOperation = op.type === 'erase' ? 'destination-out' : 'source-over';
+      ctx.beginPath();
+      op.points.forEach((p, idx) => {
+        const x = p.x * canvas.width, y = p.y * canvas.height;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+  function bindDrawEvents(canvas, pageNum) {
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!drawingEnabled || !currentTool) return;
+      if (currentTool !== 'pen' && currentTool !== 'eraser') return;
+      if (currentStroke) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      const op = {
+        type: currentTool === 'eraser' ? 'erase' : 'pen',
+        color: penColor,
+        size: currentTool === 'eraser' ? 24 : 4,
+        points: [{ x, y }]
+      };
+      currentStroke = { op, canvas, pageNum, lastX: x, lastY: y };
+      const ctx = canvas.getContext('2d');
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = op.size;
+      ctx.strokeStyle = op.type === 'erase' ? '#000' : op.color;
+      ctx.globalCompositeOperation = op.type === 'erase' ? 'destination-out' : 'source-over';
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!currentStroke || currentStroke.canvas !== canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      currentStroke.op.points.push({ x, y });
+      const ctx = canvas.getContext('2d');
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = currentStroke.op.size;
+      ctx.strokeStyle = currentStroke.op.type === 'erase' ? '#000' : currentStroke.op.color;
+      ctx.globalCompositeOperation = currentStroke.op.type === 'erase' ? 'destination-out' : 'source-over';
+      ctx.beginPath();
+      ctx.moveTo(currentStroke.lastX * canvas.width, currentStroke.lastY * canvas.height);
+      ctx.lineTo(x * canvas.width, y * canvas.height);
+      ctx.stroke();
+      currentStroke.lastX = x; currentStroke.lastY = y;
+      e.preventDefault();
+    });
+    function finish(e) {
+      if (!currentStroke || currentStroke.canvas !== canvas) return;
+      const op = currentStroke.op;
+      const page = currentStroke.pageNum;
+      if (!annotations.pages[page]) annotations.pages[page] = { ops: [] };
+      annotations.pages[page].ops.push(op);
+      saveAnnotations();
+      currentStroke = null;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    }
+    canvas.addEventListener('pointerup', finish);
+    canvas.addEventListener('pointercancel', finish);
+  }
+  function updateDrawCanvasPointerEvents() {
+    const active = drawingEnabled && !!currentTool;
+    document.querySelectorAll('.draw-canvas').forEach(c => c.classList.toggle('active', active));
+  }
+  function updateToolButtons() {
+    $('penToolBtn').classList.toggle('active', drawingEnabled && currentTool === 'pen');
+    $('eraserToolBtn').classList.toggle('active', drawingEnabled && currentTool === 'eraser');
+    document.querySelectorAll('.color-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.color === penColor);
+    });
+    updateDrawCanvasPointerEvents();
+  }
+  $('penToolBtn').addEventListener('click', () => {
+    if (drawingEnabled && currentTool === 'pen') { drawingEnabled = false; currentTool = null; }
+    else { currentTool = 'pen'; drawingEnabled = true; }
+    updateToolButtons();
+  });
+  $('eraserToolBtn').addEventListener('click', () => {
+    if (drawingEnabled && currentTool === 'eraser') { drawingEnabled = false; currentTool = null; }
+    else { currentTool = 'eraser'; drawingEnabled = true; }
+    updateToolButtons();
+  });
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      penColor = btn.dataset.color;
+      if (!drawingEnabled || currentTool !== 'pen') { currentTool = 'pen'; drawingEnabled = true; }
+      updateToolButtons();
+    });
+  });
+  function getCurrentVisiblePage() {
+    const wrappers = pdfContainer.querySelectorAll('.pdf-page-wrapper');
+    if (!wrappers.length) return null;
+    const rect = pdfContainer.getBoundingClientRect();
+    const centerY = rect.top + rect.height / 2;
+    let best = null, bestDist = Infinity;
+    wrappers.forEach(w => {
+      const r = w.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - centerY);
+      if (d < bestDist) { bestDist = d; best = parseInt(w.dataset.page); }
+    });
+    return best;
+  }
+  $('clearPageBtn').addEventListener('click', () => {
+    const page = getCurrentVisiblePage();
+    if (!page) { showToast('未找到当前页'); return; }
+    if (annotations.pages[page]) delete annotations.pages[page];
+    saveAnnotations();
+    const dc = pdfContainer.querySelector(`.pdf-page-wrapper[data-page="${page}"] .draw-canvas`);
+    if (dc) drawOpsOnCanvas(dc, []);
+    showToast('已清除本页笔迹');
+  });
+  $('clearAllAnnotBtn').addEventListener('click', () => {
+    if (!confirm('清除当前章节全部笔迹？')) return;
+    annotations = { pages: {} };
+    saveAnnotations();
+    document.querySelectorAll('.draw-canvas').forEach(c => drawOpsOnCanvas(c, []));
+    showToast('已清除全部笔迹');
+  });
+
+  // ===================== 笔记面板 =====================
+  function toggleNotesPanel(force) {
+    const open = typeof force === 'boolean' ? force : !notesPanel.classList.contains('open');
+    notesPanel.classList.toggle('open', open);
+    toggleNotesBtn.classList.toggle('active', open);
+    if (!open) { drawingEnabled = false; currentTool = null; currentStroke = null; updateToolButtons(); }
+  }
+  toggleNotesBtn.addEventListener('click', () => toggleNotesPanel());
+  closeNotesBtn.addEventListener('click', () => toggleNotesPanel(false));
+
+  // ===================== PPT =====================
+  function loadLocalSlides() {
+    try {
+      const raw = localStorage.getItem(PPT_LOCAL_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.map(s => ({ ...s, source: 'local' }));
+      }
+    } catch (e) {}
+    return [];
+  }
+  function saveLocalSlides() {
+    const toSave = slides.filter(s => s.source === 'local').map(s => {
+      const c = { ...s }; delete c.source; return c;
+    });
+    try { localStorage.setItem(PPT_LOCAL_KEY, JSON.stringify(toSave)); return true; }
+    catch (e) {
+      const stripped = toSave.map(s => ({ ...s, images: [] }));
+      try { localStorage.setItem(PPT_LOCAL_KEY, JSON.stringify(stripped)); return true; }
+      catch (e2) { showToast('PPT 保存失败（空间不足）'); return false; }
+    }
+  }
+
+  async function loadRemoteSlides() {
+    const manifest = await fetchJSON(SLIDES_DIR + '/manifest.json');
+    if (!manifest || !Array.isArray(manifest.slides)) return [];
+    let cache = {};
+    try { cache = JSON.parse(localStorage.getItem(PPT_REMOTE_META) || '{}'); } catch (e) {}
+    return manifest.slides.map((item, i) => {
+      const id = 'remote-slide-' + (item.id || i);
+      const cached = cache[id] || {};
+      return {
+        id,
+        title: item.title || ('第 ' + (i + 1) + ' 页'),
+        source: 'remote',
+        remotePath: SLIDES_DIR + '/' + item.file,
+        file: item.file,
+        content: cached.content || '',
+        notes: cached.notes || '',
+        images: cached.images || [],
+        parsed: cached.parsed === true
+      };
+    });
+  }
+  function saveRemoteSlideMeta() {
+    const meta = {};
+    slides.filter(s => s.source === 'remote').forEach(s => {
+      meta[s.id] = { content: s.content, notes: s.notes, images: s.images, parsed: s.parsed };
+    });
+    try { localStorage.setItem(PPT_REMOTE_META, JSON.stringify(meta)); } catch (e) {}
+  }
+
+  function renderPptList() {
+    pptListEl.innerHTML = '';
+    if (!slides.length) {
+      const p = document.createElement('p');
+      p.style.color = 'var(--muted)'; p.style.padding = '12px';
+      p.textContent = '暂无幻灯片';
+      pptListEl.appendChild(p);
+    }
+    slides.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'toc-item' + (s.id === currentSlideId ? ' active' : '');
+      let html = `${i + 1}. ${s.title || '未命名'}`;
+      if (s.source === 'remote') html += '<span class="source-tag">仓库</span>';
+      btn.innerHTML = html;
+      btn.addEventListener('click', () => selectSlide(s.id));
+      pptListEl.appendChild(btn);
+    });
+    slideCountEl.textContent = `${slides.length} 页`;
+  }
+
+  function renderPptImages(slide) {
+    pptImagesEl.innerHTML = '';
+    if (slide && Array.isArray(slide.images)) {
+      slide.images.forEach(src => {
+        const img = document.createElement('img');
+        img.src = src; img.alt = 'slide';
+        pptImagesEl.appendChild(img);
+      });
+    }
+  }
+
+  async function selectSlide(id) {
+    const s = slides.find(x => x.id === id);
+    if (!s) return;
+    currentSlideId = id;
+    pptTitleEl.textContent = s.title || '';
+    pptContentEl.textContent = s.content || '';
+    pptNotesEl.value = s.notes || '';
+    renderPptImages(s);
+    pptTitleEl.contentEditable = devMode ? 'true' : 'false';
+    pptContentEl.contentEditable = devMode ? 'true' : 'false';
+    renderPptList();
+
+    // 远程未解析的，自动 fetch + 解析
+    if (s.source === 'remote' && !s.parsed) {
+      pptContentEl.textContent = '正在从仓库加载 PPT...';
+      try {
+        const res = await fetch(s.remotePath);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const file = new File([blob], s.file || 'slide.pptx', {
+          type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+        });
+        const parsed = await parsePptx(file);
+        if (parsed.length > 0) {
+          const first = parsed[0];
+          s.title = s.title || first.title;
+          s.content = first.content;
+          s.images = first.images || [];
+          if (parsed.length > 1) {
+            // 多页时，附加其余页内容
+            s.content += '\n\n--- 更多页面 ---\n\n' + parsed.slice(1).map((p, i) =>
+              `【第 ${i + 2} 页】${p.title}\n${p.content}`).join('\n\n');
+          }
+        }
+        s.parsed = true;
+        saveRemoteSlideMeta();
+        if (currentSlideId === id) {
+          pptTitleEl.textContent = s.title || '';
+          pptContentEl.textContent = s.content || '';
+          renderPptImages(s);
+        }
+        renderPptList();
+      } catch (e) {
+        if (currentSlideId === id) {
+          pptContentEl.textContent = '加载失败：' + e.message;
+        }
+      }
+    }
+  }
+
+  function renderEmptySlide() {
+    currentSlideId = null;
+    pptTitleEl.textContent = '暂无幻灯片';
+    pptContentEl.textContent = '开启开发者模式后，点击左侧"导入 PPT"或"新增幻灯片"。';
+    pptNotesEl.value = '';
+    pptImagesEl.innerHTML = '';
+    pptTitleEl.contentEditable = 'false';
+    pptContentEl.contentEditable = 'false';
+    renderPptList();
+  }
+
+  pptTitleEl.addEventListener('input', () => {
+    if (!devMode || !currentSlideId) return;
+    const s = slides.find(x => x.id === currentSlideId);
+    if (s) {
+      s.title = pptTitleEl.textContent;
+      if (s.source === 'local') saveLocalSlides(); else saveRemoteSlideMeta();
+      renderPptList();
+    }
+  });
+  pptContentEl.addEventListener('input', () => {
+    if (!devMode || !currentSlideId) return;
+    const s = slides.find(x => x.id === currentSlideId);
+    if (s) {
+      s.content = pptContentEl.textContent;
+      if (s.source === 'local') saveLocalSlides(); else saveRemoteSlideMeta();
+    }
+  });
+  pptNotesEl.addEventListener('input', () => {
+    if (!currentSlideId) return;
+    const s = slides.find(x => x.id === currentSlideId);
+    if (s) {
+      s.notes = pptNotesEl.value;
+      if (s.source === 'local') saveLocalSlides(); else saveRemoteSlideMeta();
+    }
+  });
+
+  $('addSlideBtn').addEventListener('click', () => {
+    if (!devMode) { showToast('请先在设置中开启开发者模式'); return; }
+    $('newSlideTitle').value = '';
+    $('newSlideContent').value = '';
+    openModal($('addSlideModal'));
+    setTimeout(() => $('newSlideTitle').focus(), 50);
+  });
+  $('addSlideCancelBtn').addEventListener('click', () => closeModal($('addSlideModal')));
+  $('addSlideConfirmBtn').addEventListener('click', () => {
+    const title = $('newSlideTitle').value.trim();
+    const content = $('newSlideContent').value;
+    if (!title) { showToast('请输入标题'); return; }
+    const id = 'local-slide-' + Date.now();
+    slides.push({ id, title, content, notes: '', images: [], source: 'local', parsed: true });
+    saveLocalSlides();
+    closeModal($('addSlideModal'));
+    renderPptList();
+    selectSlide(id);
+    showToast('幻灯片已新增');
+  });
+  $('deleteSlideBtn').addEventListener('click', () => {
+    if (!devMode) return;
+    if (!currentSlideId) return;
+    const s = slides.find(x => x.id === currentSlideId);
+    if (!s) return;
+    if (s.source === 'remote') {
+      alert('仓库幻灯片请在 GitHub 中删除。');
+      return;
+    }
+    if (!confirm('确定删除当前幻灯片？')) return;
+    slides = slides.filter(x => x.id !== currentSlideId);
+    saveLocalSlides();
+    renderPptList();
+    if (slides.length) selectSlide(slides[0].id);
+    else renderEmptySlide();
+    showToast('已删除');
+  });
+
+  function getMime(path) {
+    const ext = (path.split('.').pop() || '').toLowerCase();
+    return ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+      gif: 'image/gif', bmp: 'image/bmp', svg: 'image/svg+xml', webp: 'image/webp' }[ext]) || 'image/png';
+  }
+  function resolveMediaPath(t) {
+    if (!t) return '';
+    if (t.startsWith('../')) return 'ppt/' + t.slice(3);
+    if (t.startsWith('/')) return t.slice(1);
+    if (t.startsWith('ppt/')) return t;
+    return 'ppt/slides/' + t;
+  }
+  async function parsePptx(file) {
+    if (!window.JSZip) throw new Error('JSZip 未加载');
+    const zip = await JSZip.loadAsync(file);
+    const slideNames = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/i.test(n));
+    if (!slideNames.length) throw new Error('未找到幻灯片');
+    slideNames.sort((a, b) => {
+      const na = parseInt(a.match(/slide(\d+)\.xml/i)[1], 10);
+      const nb = parseInt(b.match(/slide(\d+)\.xml/i)[1], 10);
+      return na - nb;
+    });
+    const parser = new DOMParser();
+    const out = [];
+    for (const name of slideNames) {
+      const xmlStr = await zip.file(name).async('string');
+      const xml = parser.parseFromString(xmlStr, 'application/xml');
+      const pEls = xml.getElementsByTagNameNS('*', 'p');
+      const paragraphs = Array.from(pEls).map(p => {
+        const tEls = p.getElementsByTagNameNS('*', 't');
+        return Array.from(tEls).map(t => t.textContent || '').join('');
+      }).filter(t => t.trim());
+      const content = paragraphs.join('\n');
+
+      const images = [];
+      const slideBase = name.split('/').pop();
+      const relPath = `ppt/slides/_rels/${slideBase}.rels`;
+      if (zip.files[relPath]) {
+        const relXmlStr = await zip.file(relPath).async('string');
+        const relXml = parser.parseFromString(relXmlStr, 'application/xml');
+        const rels = relXml.getElementsByTagNameNS('*', 'Relationship');
+        for (const rel of Array.from(rels)) {
+          const type = rel.getAttribute('Type') || '';
+          if (!type.endsWith('/image')) continue;
+          const target = rel.getAttribute('Target') || '';
+          const mediaPath = resolveMediaPath(target);
+          const f = zip.file(mediaPath);
+          if (!f) continue;
+          const b64 = await f.async('base64');
+          images.push(`data:${getMime(mediaPath)};base64,${b64}`);
+        }
+      }
+      const lines = content.split('\n').map(l => l.trim()).filter(l => l);
+      const title = lines[0] ? lines[0].slice(0, 40) : `第 ${out.length + 1} 页`;
+      out.push({ id: 'tmp-' + out.length, title, content, notes: '', images });
+    }
+    return out;
+  }
+
+  $('importPptBtn').addEventListener('click', () => {
+    if (!devMode) { showToast('请先在设置中开启开发者模式'); return; }
+    $('pptFileInput').click();
+  });
+  $('pptFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!/\.pptx$/i.test(file.name)) { alert('请选择 .pptx 文件'); e.target.value = ''; return; }
+    try {
+      showToast('正在解析 PPT...');
+      const parsed = await parsePptx(file);
+      const baseId = Date.now();
+      const newSlides = parsed.map((p, i) => ({
+        id: 'local-slide-' + baseId + '-' + i,
+        title: p.title,
+        content: p.content,
+        notes: '',
+        images: p.images || [],
+        source: 'local',
+        parsed: true
+      }));
+      // 移除本地旧的
+      const remoteKept = slides.filter(s => s.source === 'remote');
+      slides = [...remoteKept, ...newSlides];
+      // 若太大只保留文字
+      if (JSON.stringify(newSlides).length > 2.5 * 1024 * 1024) {
+        newSlides.forEach(s => { s.images = []; });
+        alert('PPT 图片体积过大，已仅导入文字内容。');
+      }
+      saveLocalSlides();
+      renderPptList();
+      if (slides.length) selectSlide(slides[0].id);
+      showToast(`已导入 ${newSlides.length} 页`);
+    } catch (err) {
+      console.error(err);
+      alert('导入失败：' + err.message);
+    }
+    e.target.value = '';
+  });
+
+  // ===================== 封面图片 =====================
+  function loadCoverConfig() {
+    try {
+      const raw = localStorage.getItem(COVER_CONFIG_KEY);
+      if (raw) {
+        const c = JSON.parse(raw);
+        coverConfig = { ...coverConfig, ...c };
+      }
+    } catch (e) {}
+  }
+  function saveCoverConfig() {
+    try { localStorage.setItem(COVER_CONFIG_KEY, JSON.stringify(coverConfig)); } catch (e) {}
+  }
+
+  async function getCoverImage(id) {
+    return await dbGet('coverImages', id);
+  }
+  async function setCoverImage(id, dataUrl) {
+    return await dbPut('coverImages', id, dataUrl);
+  }
+  async function deleteCoverImage(id) {
+    return await dbDelete('coverImages', id);
+  }
+
+  async function renderCoverImages() {
+    // 清掉旧 img
+    coverImageWrap.querySelectorAll('.cover-img').forEach(n => n.remove());
+    if (coverCarouselTimer) { clearInterval(coverCarouselTimer); coverCarouselTimer = null; }
+
+    if (!coverConfig.imageIds.length) {
+      coverEmptyHint.style.display = 'flex';
+      applyCoverPosition();
+      return;
+    }
+    coverEmptyHint.style.display = 'none';
+
+    let added = 0;
+    for (const id of coverConfig.imageIds) {
+      const dataUrl = await getCoverImage(id);
+      if (!dataUrl) continue;
+      const img = document.createElement('img');
+      img.className = 'cover-img';
+      img.src = dataUrl;
+      img.alt = 'cover';
+      coverImageWrap.appendChild(img);
+      added++;
+    }
+    if (added === 0) {
+      coverEmptyHint.style.display = 'flex';
+    } else {
+      coverSlideIndex = 0;
+      updateCoverActive();
+      if (added > 1) startCoverCarousel();
+    }
+    applyCoverPosition();
+  }
+
+  function applyCoverPosition() {
+    coverImageWrap.style.left = coverConfig.positionX + '%';
+    coverImageWrap.style.top = coverConfig.positionY + '%';
+    coverImageWrap.style.width = coverConfig.width + '%';
+  }
+
+  function updateCoverActive() {
+    const imgs = coverImageWrap.querySelectorAll('.cover-img');
+    imgs.forEach((img, i) => img.classList.toggle('active', i === coverSlideIndex));
+  }
+
+  function startCoverCarousel() {
+    if (coverCarouselTimer) clearInterval(coverCarouselTimer);
+    coverCarouselTimer = setInterval(() => {
+      const count = coverImageWrap.querySelectorAll('.cover-img').length;
+      if (count < 2) return;
+      coverSlideIndex = (coverSlideIndex + 1) % count;
+      updateCoverActive();
+    }, coverConfig.interval);
+  }
+
+  // 点击封面图片区域（开发者模式弹管理）
+  coverImageWrap.addEventListener('click', (e) => {
+    if (!devMode) return;
+    e.stopPropagation();
+    openCoverManager();
+  });
+
+  function openCoverManager() {
+    renderCoverManagerList();
+    $('imgXRange').value = coverConfig.positionX;
+    $('imgYRange').value = coverConfig.positionY;
+    $('imgWRange').value = coverConfig.width;
+    $('imgIntervalRange').value = Math.round(coverConfig.interval / 1000);
+    $('imgXVal').textContent = coverConfig.positionX;
+    $('imgYVal').textContent = coverConfig.positionY;
+    $('imgWVal').textContent = coverConfig.width;
+    $('imgIntervalVal').textContent = Math.round(coverConfig.interval / 1000);
+    openModal($('coverManagerModal'));
+  }
+
+  async function renderCoverManagerList() {
+    const list = $('coverImageList');
+    list.innerHTML = '';
+    for (const id of coverConfig.imageIds) {
+      const dataUrl = await getCoverImage(id);
+      if (!dataUrl) continue;
+      const thumb = document.createElement('div');
+      thumb.className = 'cover-thumb';
+      thumb.innerHTML = `<img src="${dataUrl}" alt=""><button class="thumb-remove" data-id="${id}">×</button>`;
+      thumb.querySelector('.thumb-remove').addEventListener('click', async () => {
+        coverConfig.imageIds = coverConfig.imageIds.filter(x => x !== id);
+        await deleteCoverImage(id);
+        saveCoverConfig();
+        renderCoverManagerList();
+        renderCoverImages();
+      });
+      list.appendChild(thumb);
+    }
+  }
+
+  $('addCoverImageBtn').addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.multiple = true;
+    input.onchange = async (e) => {
+      const files = Array.from(e.target.files);
+      for (const file of files) {
+        if (coverConfig.imageIds.length >= 10) { showToast('最多 10 张'); break; }
+        if (file.size > 4 * 1024 * 1024) {
+          if (!confirm(`${file.name} 超过 4MB，可能较慢，继续？`)) continue;
+        }
+        try {
+          const dataUrl = await fileToDataUrl(file);
+          const id = 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+          await setCoverImage(id, dataUrl);
+          coverConfig.imageIds.push(id);
+          saveCoverConfig();
+        } catch (err) {
+          showToast('图片保存失败');
+        }
+      }
+      renderCoverManagerList();
+      renderCoverImages();
+    };
+    input.click();
+  });
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  $('imgXRange').addEventListener('input', (e) => {
+    coverConfig.positionX = Number(e.target.value);
+    $('imgXVal').textContent = coverConfig.positionX;
+    saveCoverConfig(); applyCoverPosition();
+  });
+  $('imgYRange').addEventListener('input', (e) => {
+    coverConfig.positionY = Number(e.target.value);
+    $('imgYVal').textContent = coverConfig.positionY;
+    saveCoverConfig(); applyCoverPosition();
+  });
+  $('imgWRange').addEventListener('input', (e) => {
+    coverConfig.width = Number(e.target.value);
+    $('imgWVal').textContent = coverConfig.width;
+    saveCoverConfig(); applyCoverPosition();
+  });
+  $('imgIntervalRange').addEventListener('input', (e) => {
+    coverConfig.interval = Number(e.target.value) * 1000;
+    $('imgIntervalVal').textContent = Math.round(coverConfig.interval / 1000);
+    saveCoverConfig();
+    startCoverCarousel();
+  });
+  $('coverManagerCloseBtn').addEventListener('click', () => closeModal($('coverManagerModal')));
+
+  // ===================== 弹窗 =====================
+  function openModal(el) { el.classList.add('show'); }
+  function closeModal(el) { el.classList.remove('show'); }
+
+  document.querySelectorAll('.open-settings').forEach(btn => {
+    btn.addEventListener('click', () => { updateSettingsUI(); openModal($('settingsModal')); });
+  });
+  $('settingsCloseBtn').addEventListener('click', () => closeModal($('settingsModal')));
+  $('aboutBtn').addEventListener('click', () => openModal($('aboutModal')));
+  $('aboutCloseBtn').addEventListener('click', () => closeModal($('aboutModal')));
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', (e) => { if (e.target === m) closeModal(m); });
+  });
+
+  // ===================== 开发者模式 =====================
+  function updateSettingsUI() {
+    $('devStatusText').textContent = devMode ? '已开启（深色主题）' : '未开启';
+    $('devModeToggleBtn').textContent = devMode ? '退出开发者模式' : '开启开发者模式';
+    document.body.classList.toggle('dev-mode', devMode);
+    coverImageWrap.classList.toggle('interactive', devMode);
+    document.querySelectorAll('.dev-only').forEach(b => { b.disabled = !devMode; });
+  }
+  function applyDevModeUI() {
+    chapterTools.classList.toggle('show', devMode);
+    pptToolsEl.classList.toggle('show', devMode);
+    if (currentChapterId) {
+      const ch = chapters.find(c => c.id === currentChapterId);
+      if (ch && ch.type !== 'pdf') {
+        contentBodyEl.contentEditable = devMode ? 'true' : 'false';
+        contentBodyEl.style.boxShadow = devMode ? 'inset 0 0 0 1px var(--line)' : 'none';
+      }
+    }
+    if (currentSlideId) {
+      pptTitleEl.contentEditable = devMode ? 'true' : 'false';
+      pptContentEl.contentEditable = devMode ? 'true' : 'false';
+    }
+    if (!devMode) {
+      closeModal($('addChapterModal'));
+      closeModal($('addSlideModal'));
+      closeModal($('coverManagerModal'));
+    }
+    updateSettingsUI();
+  }
+  function activateDevMode() {
+    devMode = true;
+    try { sessionStorage.setItem(DEV_MODE_KEY, '1'); } catch (e) {}
+    applyDevModeUI();
+    showToast('开发者模式已开启（深色主题）');
+  }
+  function deactivateDevMode() {
+    devMode = false;
+    try { sessionStorage.removeItem(DEV_MODE_KEY); } catch (e) {}
+    applyDevModeUI();
+    showToast('已退出开发者模式');
+  }
+  $('devModeToggleBtn').addEventListener('click', () => {
+    if (devMode) {
+      if (!confirm('退出开发者模式？')) return;
+      deactivateDevMode();
+    } else {
+      closeModal($('settingsModal'));
+      $('devPasswordInput').value = '';
+      openModal($('devPasswordModal'));
+      setTimeout(() => $('devPasswordInput').focus(), 50);
+    }
+  });
+  $('devSubmitBtn').addEventListener('click', () => {
+    if ($('devPasswordInput').value.trim() === DEV_PASSWORD) {
+      closeModal($('devPasswordModal'));
+      activateDevMode();
+    } else {
+      showToast('密码错误');
+      $('devPasswordInput').value = '';
+      $('devPasswordInput').focus();
+    }
+  });
+  $('devCancelBtn').addEventListener('click', () => closeModal($('devPasswordModal')));
+  $('devPasswordInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('devSubmitBtn').click();
+  });
+
+  // ===================== 设置里的功能 =====================
+  $('exportDataBtn').addEventListener('click', () => {
+    const notes = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith(NOTES_PREFIX) || k.startsWith(ANNOT_PREFIX))) {
+        notes[k] = localStorage.getItem(k);
+      }
+    }
+    const payload = {
+      localChapters, slides, coverConfig, notes,
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bigdata-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    showToast('已导出（PDF 文件不包含在 JSON 中）');
+  });
+
+  $('importDataBtn').addEventListener('click', () => $('importDataInput').click());
+  $('importDataInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (Array.isArray(data.localChapters)) {
+          localChapters = data.localChapters.map(c => ({ ...c, source: 'local' }));
+          saveLocalChapters();
+        }
+        if (Array.isArray(data.slides)) {
+          slides = data.slides.map(s => ({ ...s, source: s.source || 'local' }));
+          saveLocalSlides();
+        }
+        if (data.coverConfig) { coverConfig = { ...coverConfig, ...data.coverConfig }; saveCoverConfig(); }
+        if (data.notes) {
+          Object.entries(data.notes).forEach(([k, v]) => {
+            if (k.startsWith(NOTES_PREFIX) || k.startsWith(ANNOT_PREFIX)) localStorage.setItem(k, v);
+          });
+        }
+        rebuildChapters();
+        renderTOC();
+        if (chapters.length) selectChapter(chapters[0].id, true); else selectChapter(null);
+        renderPptList();
+        if (slides.length) selectSlide(slides[0].id); else renderEmptySlide();
+        renderCoverImages();
+        showToast('数据导入成功（PDF 需重新导入）');
+      } catch (err) { alert('导入失败：' + err.message); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  $('refreshRemoteBtn').addEventListener('click', async () => {
+    showToast('正在刷新仓库章节...');
+    await loadRemoteChapters();
+    rebuildChapters();
+    renderTOC();
+    const remote = await loadRemoteSlides();
+    const remoteIds = new Set(remote.map(s => s.id));
+    slides = [...remote, ...slides.filter(s => s.source === 'local' || !remoteIds.has(s.id))];
+    renderPptList();
+    if (slides.length && !currentSlideId) selectSlide(slides[0].id);
+    showToast('仓库章节已刷新');
+  });
+
+  $('resetChaptersBtn').addEventListener('click', () => {
+    if (!devMode) return;
+    if (!confirm('确定清空所有本地章节？此操作不可恢复。')) return;
+    localChapters = [];
+    saveLocalChapters();
+    rebuildChapters();
+    renderTOC();
+    selectChapter(null);
+    showToast('本地章节已清空');
+  });
+
+  $('clearAllDataBtn').addEventListener('click', () => {
+    if (!devMode) return;
+    if (!confirm('确定清除全部本地数据？此操作不可恢复。')) return;
+    localStorage.clear();
+    try { sessionStorage.removeItem(DEV_MODE_KEY); } catch (e) {}
+    try { indexedDB.deleteDatabase('BigDataDB'); } catch (e) {}
+    location.reload();
+  });
+
+  // ===================== 封面/返回按钮 =====================
+  document.querySelectorAll('.feature-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.feature;
+      if (f === 'reader') navigateTo('reader');
+      else if (f === 'checklist') navigateTo('checklist');
+      else if (f === 'ppt') navigateTo('ppt');
+      else if (f === 'module4') navigateTo('module4');
+    });
+  });
+  document.querySelectorAll('.go-back').forEach(btn => btn.addEventListener('click', goBack));
+
+  // ===================== 初始化 =====================
+  async function init() {
+    try { devMode = sessionStorage.getItem(DEV_MODE_KEY) === '1'; } catch (e) { devMode = false; }
+
+    // 加载封面配置
+    loadCoverConfig();
+
+    // 加载本地章节
+    localChapters = loadLocalChapters();
+
+    // 加载远程章节
+    await loadRemoteChapters();
+
+    rebuildChapters();
+    renderTOC();
+
+    // 加载 PPT
+    const remote = await loadRemoteSlides();
+    const localSlides = loadLocalSlides();
+    slides = [...remote, ...localSlides];
+    renderPptList();
+    if (slides.length) selectSlide(slides[0].id); else renderEmptySlide();
+
+    // 渲染封面图
+    await renderCoverImages();
+
+    // 处理 hash
+    renderByHash();
+    applyDevModeUI();
+
+    // 暴露调试工具
+    window.devTools = {
+      getChapters: () => chapters,
+      getLocalChapters: () => localChapters,
+      getRemoteChapters: () => remoteChapters,
+      getSlides: () => slides,
+      getCoverConfig: () => coverConfig,
+      reloadRemote: async () => {
+        await loadRemoteChapters();
+        rebuildChapters();
+        renderTOC();
+      }
+    };
+  }
+  init();
+})();
+</script>
+</body>
+</html>
