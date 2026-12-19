@@ -600,11 +600,11 @@ body.dev-mode .dev-only { display: block; }
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="vendor/pdfjs/pdf.min.js"></script>
 <script>
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    'vendor/pdfjs/pdf.worker.min.js';
 }
 </script>
 
@@ -620,6 +620,8 @@ if (window.pdfjsLib) {
   const DEV_PASSWORD = '1225';
 
   const BOOKS_DIR = 'books';
+  const IMAGE_DIR = 'img';
+  const MAX_FOLDER_IMAGES = 10;
 
   // ===================== 状态 =====================
   let localChapters = [];
@@ -773,6 +775,7 @@ if (window.pdfjsLib) {
       source: 'remote',
       remotePath: BOOKS_DIR + '/' + item.file,
       file: item.file,
+      cacheVersion: item.cacheVersion || item.version || '1',
       outline: null
     }));
 
@@ -1021,15 +1024,19 @@ if (window.pdfjsLib) {
   });
 
   // ===================== PDF 渲染 =====================
+  function remotePdfCacheKey(chapter) {
+    return 'remote-' + chapter.id + '-' + (chapter.cacheVersion || '1');
+  }
+
   async function getPdfArrayBuffer(chapter) {
     if (chapter.source === 'local') {
       return await dbGet('pdfs', chapter.pdfKey || chapter.id);
     } else {
-      const cacheKey = 'remote-' + chapter.id;
+      const cacheKey = remotePdfCacheKey(chapter);
       let cached = await dbGet('pdfs', cacheKey);
       if (cached) return cached;
       try {
-        const res = await fetch(chapter.remotePath);
+        const res = await fetch(chapter.remotePath, { cache: 'force-cache' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const buf = await res.arrayBuffer();
         try {
@@ -1052,13 +1059,24 @@ if (window.pdfjsLib) {
     }
 
     try {
-      return await pdfjsLib.getDocument({
+      const cacheKey = remotePdfCacheKey(chapter);
+      const cached = await dbGet('pdfs', cacheKey);
+      if (cached) {
+        return await pdfjsLib.getDocument({ data: cached.slice(0) }).promise;
+      }
+
+      const loading = pdfjsLib.getDocument({
         url: chapter.remotePath,
         rangeChunkSize: 64 * 1024,
         disableAutoFetch: false,
         disableStream: false,
         withCredentials: false
       }).promise;
+
+      getPdfArrayBuffer(chapter).catch(e => {
+        console.warn('PDF 后台缓存失败：', e);
+      });
+      return await loading;
     } catch (e) {
       const buffer = await getPdfArrayBuffer(chapter);
       if (!buffer) return null;
@@ -1412,16 +1430,42 @@ if (window.pdfjsLib) {
     return await dbDelete('coverImages', id);
   }
 
+  function loadFolderImage(index, priority) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.loading = 'eager';
+      img.fetchPriority = priority;
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = IMAGE_DIR + '/img' + index + '.jpg';
+    });
+  }
+
+  async function loadFolderCoverImages(onLoad) {
+    const first = await loadFolderImage(1, 'high');
+    if (!first) return 0;
+    onLoad(first);
+
+    const rest = await Promise.all(
+      Array.from({ length: MAX_FOLDER_IMAGES - 1 }, (_, i) =>
+        loadFolderImage(i + 2, 'low')
+      )
+    );
+    let count = 1;
+    for (const img of rest) {
+      if (!img) continue;
+      onLoad(img);
+      count++;
+    }
+    return count;
+  }
+
   async function renderCoverImages() {
     // 清掉旧 img
     coverImageWrap.querySelectorAll('.cover-img').forEach(n => n.remove());
     if (coverCarouselTimer) { clearInterval(coverCarouselTimer); coverCarouselTimer = null; }
 
-    if (!coverConfig.imageIds.length) {
-      coverEmptyHint.style.display = 'flex';
-      applyCoverPosition();
-      return;
-    }
     coverEmptyHint.style.display = 'none';
 
     let added = 0;
@@ -1434,6 +1478,15 @@ if (window.pdfjsLib) {
       img.alt = 'cover';
       coverImageWrap.appendChild(img);
       added++;
+    }
+    if (added === 0) {
+      await loadFolderCoverImages(img => {
+        img.className = 'cover-img';
+        img.alt = 'cover';
+        img.draggable = false;
+        coverImageWrap.appendChild(img);
+        added++;
+      });
     }
     if (added === 0) {
       coverEmptyHint.style.display = 'flex';
