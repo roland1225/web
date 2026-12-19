@@ -1,0 +1,12 @@
+{
+  "chapters": [
+    { "id": "ch1", "file": "c1.pdf", "title": "第一章 大数据概述" },
+    { "id": "ch2", "file": "c2.pdf", "title": "第二章 大数据处理架构 Hadoop" },
+    { "id": "ch3", "file": "c3.pdf", "title": "第三章 分布式文件系统 HDFS" },
+    { "id": "ch4", "file": "c4.pdf", "title": "第四章 分布式数据库 HBase" },
+    { "id": "ch5", "file": "c5.pdf", "title": "第五章 NoSQL 数据库" },
+    { "id": "ch6", "file": "c6.pdf", "title": "第六章 云数据库" },
+    { "id": "ch7", "file": "c7.pdf", "title": "第七章 MapReduce" },
+    { "id": "ch8", "file": "c8.pdf", "title": "第八章 Hadoop 再探讨" }
+  ]
+}
