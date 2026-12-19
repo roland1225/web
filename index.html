@@ -600,11 +600,11 @@ body.dev-mode .dev-only { display: block; }
   </div>
 </div>
 
-<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="vendor/pdfjs/pdf.min.js?v=20261219"></script>
 <script>
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'vendor/pdfjs/pdf.worker.min.js';
+    new URL('vendor/pdfjs/pdf.worker.min.js?v=20261219', document.baseURI).href;
 }
 </script>
 
@@ -622,6 +622,7 @@ if (window.pdfjsLib) {
   const BOOKS_DIR = 'books';
   const IMAGE_DIR = 'img';
   const MAX_FOLDER_IMAGES = 10;
+  const ASSET_VERSION = '20261219';
 
   // ===================== 状态 =====================
   let localChapters = [];
@@ -763,7 +764,7 @@ if (window.pdfjsLib) {
 
   // ===================== 远程章节 =====================
   async function loadRemoteChapters() {
-    const manifest = await fetchJSON(BOOKS_DIR + '/manifest.json');
+    const manifest = await fetchJSON(BOOKS_DIR + '/manifest.json?v=' + ASSET_VERSION);
     if (!manifest || !Array.isArray(manifest.chapters)) {
       remoteChapters = [];
       return;
@@ -773,9 +774,9 @@ if (window.pdfjsLib) {
       title: item.title || ('第 ' + (i + 1) + ' 章'),
       type: 'pdf',
       source: 'remote',
-      remotePath: BOOKS_DIR + '/' + item.file,
+      remotePath: BOOKS_DIR + '/' + item.file + '?v=' + ASSET_VERSION,
       file: item.file,
-      cacheVersion: item.cacheVersion || item.version || '1',
+      cacheVersion: ASSET_VERSION,
       outline: null
     }));
 
@@ -1036,7 +1037,7 @@ if (window.pdfjsLib) {
       let cached = await dbGet('pdfs', cacheKey);
       if (cached) return cached;
       try {
-        const res = await fetch(chapter.remotePath, { cache: 'force-cache' });
+        const res = await fetch(chapter.remotePath, { cache: 'reload' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const buf = await res.arrayBuffer();
         try {
