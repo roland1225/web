@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大数据技术原理与应用 · 知域课堂</title>
+<style>
+:root {
+  --b: #2164ed;
+  --b-dark: #164fd0;
+  --b-soft: #edf4ff;
+  --ink: #102344;
+  --muted: #5f7390;
+  --line: #e2e9f5;
+  --bg: #f6f9fe;
+  --card: #ffffff;
+  --amber: #d97706;
+  --amber-soft: #fff8eb;
+  --teal: #0d9488;
+  --teal-soft: #f0fdfa;
+  --ok: #0b7a57;
+  --ok-soft: #e6f7f0;
+  --accent: #2164ed;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 15px/1.75 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; transition: all .18s ease; }
+button:hover, a { color: var(--b); }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+svg { vertical-align: middle; }
+i { font-style: normal; }
+
+header {
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.wrap { width: min(92%, 1280px); margin: auto; }
+.bar, .row, nav, .tools, .btn, .brand, .switch { display: flex; align-items: center; gap: 14px; }
+.row, .bar { justify-content: space-between; }
+.bar { height: 72px; }
+.brand { gap: 10px; font-size: 20px; font-weight: 800; white-space: nowrap; letter-spacing: -.01em; }
+.brand:hover { color: var(--ink); opacity: .88; }
+nav { gap: clamp(10px, 1.8vw, 30px); height: 100%; }
+nav button {
+  height: 100%; position: relative; white-space: nowrap;
+  font-size: 15px; color: #3d5270; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+nav button:hover { color: var(--b); }
+nav .on { font-weight: 700; color: var(--b); }
+nav .on::after {
+  content: ''; height: 3px;
+  background: linear-gradient(90deg, #327aff, #1857e6);
+  position: absolute; bottom: 0; left: 10%; width: 80%;
+  border-radius: 4px 4px 0 0;
+}
+.nav-badge {
+  font-size: 10.5px; font-weight: 700; padding: 1px 6px;
+  border-radius: 99px; background: #eaf1fe; color: #1b56cf; line-height: 1.5;
+}
+nav .on .nav-badge { background: #2164ed; color: #fff; }
+.tools { gap: 6px; }
+.tools button {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: grid; place-items: center; color: #415574;
+}
+.tools button:hover { background: var(--b-soft); color: var(--b); }
+.tools span { height: 18px; border-left: 1px solid #d8e0ee; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn .25s ease; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(112deg, #f3f8ff 0%, #e5f0ff 52%, #cfe4ff 100%);
+  overflow: hidden; position: relative;
+  border-bottom: 1px solid #dbe7fa;
+}
+.hero .wrap { position: relative; display: flex; align-items: center; min-height: clamp(360px, 28vw, 435px); }
+.art { position: absolute; width: 64%; right: -8%; pointer-events: none; }
+.copy { position: relative; padding: 40px 0; width: 57%; z-index: 2; }
+.tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  border-radius: 8px; background: #dde9ff; color: #165be0;
+  font-size: 13.5px; padding: 4px 12px; font-weight: 600;
+}
+.tag span { opacity: .45; }
+h1, h2, h3, h4, p { margin: 0; }
+h1 {
+  font-size: clamp(32px, 3.4vw, 50px);
+  letter-spacing: .01em; line-height: 1.26;
+  margin: 14px 0 12px; color: #0b1f42;
+}
+.copy p { font-size: 16px; max-width: 560px; line-height: 1.85; color: #435a78; }
+.actions { display: flex; gap: 12px; margin-top: 24px; align-items: center; flex-wrap: wrap; }
+.btn {
+  justify-content: center; gap: 8px;
+  border: 1px solid #b5cefa; border-radius: 10px;
+  padding: 9px 20px; background: rgba(255, 255, 255, .88);
+  color: #185cdf; font-weight: 600; text-decoration: none; font-size: 14.5px;
+}
+.actions .btn { min-width: 128px; }
+.primary, .btn:hover {
+  color: #fff;
+  background: linear-gradient(110deg, #327aff, #1857e6);
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(26, 98, 239, .2);
+}
+.primary:hover { color: #fff; transform: translateY(-2px); }
+.is-done-btn { background: var(--ok-soft); border-color: #9be0c6; color: var(--ok); }
+.is-done-btn:hover { background: #d4f4e8; color: #07593f; box-shadow: none; }
+
+/* Stats strip */
+.stats-strip {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+  margin: -22px auto 0; position: relative; z-index: 4;
+}
+.stat-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px 16px; box-shadow: 0 6px 20px rgba(32, 62, 114, .06);
+  text-align: left; display: flex; flex-direction: column; gap: 2px;
+}
+.stat-card:hover { transform: translateY(-3px); border-color: #9ec0fb; box-shadow: 0 10px 24px rgba(32, 62, 114, .1); }
+.stat-card small { font-size: 12px; color: var(--muted); }
+.stat-card strong { font-size: 21px; color: var(--ink); letter-spacing: -.02em; }
+.stat-card span { font-size: 11.5px; color: var(--b); font-weight: 500; }
+
+section { padding: 30px 0 56px; }
+h2 { font-size: 23px; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; }
+h2::before { content: ''; background: linear-gradient(180deg, #327aff, #1857e6); width: 5px; height: 22px; border-radius: 4px; }
+.subtabs {
+  display: inline-flex; background: #e8effa; padding: 4px; border-radius: 11px; gap: 3px; flex-wrap: wrap;
+}
+.subtabs button {
+  padding: 6px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: #4a607e;
+}
+.subtabs button.on { background: #fff; color: var(--b); box-shadow: 0 2px 6px rgba(32, 54, 100, .1); }
+
+.progress-wrap { gap: 14px; }
+.progress-meta { display: flex; align-items: center; gap: 9px; }
+.pbar { width: 92px; height: 7px; border-radius: 99px; background: #e2eaf8; overflow: hidden; }
+.pbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #10b981, #059669); transition: width .35s ease; }
+.reset-link { font-size: 12px; color: #71839f; padding: 2px 7px; border-radius: 6px; border: 1px solid transparent; }
+.reset-link:hover { background: #eef3fb; color: var(--b); border-color: var(--line); }
+
+.switch { gap: 2px; background: #eaf0f9; padding: 4px; border-radius: 10px; }
+.switch button { width: 34px; height: 28px; color: #667991; border-radius: 7px; display: grid; place-items: center; }
+.switch .on { background: #fff; color: var(--b); box-shadow: 0 2px 6px rgba(32, 54, 100, .1); }
+.muted, small, footer { color: var(--muted); font-size: 13.5px; }
+
+/* Chapter cards */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 20px; }
+.card, .panel, details {
+  border-radius: 16px; border: 1px solid var(--line); background: var(--card);
+  box-shadow: 0 4px 16px rgba(40, 71, 121, .04);
+}
+.card {
+  position: relative; text-align: left; padding: 20px 20px 16px; overflow: hidden;
+  background: radial-gradient(circle at 95% 0%, var(--t), transparent 52%), #fff;
+  display: flex; flex-direction: column;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(41, 75, 139, .11); border-color: var(--c); color: inherit; }
+.card.is-done { border-color: #bfe9d7; }
+.done-badge {
+  position: absolute; left: 16px; top: 13px;
+  background: var(--ok-soft); color: var(--ok);
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  border: 1px solid #b8e8d3; z-index: 2;
+}
+.card.is-done .num { margin-top: 22px; }
+.mini { width: 92px; position: absolute; right: 8px; top: 4px; transition: transform .3s ease; }
+.card:hover .mini { transform: translateY(-3px) scale(1.03); }
+.num { color: var(--c); font-weight: 700; font-size: 13px; letter-spacing: .8px; }
+.card strong { font-size: 18px; margin: 38px 0 5px; line-height: 1.35; }
+.card p { font-size: 13.5px; color: #5c6e89; margin-bottom: 16px; line-height: 1.6; }
+.foot { width: 100%; padding-top: 12px; border-top: 1px solid #edf1f8; margin-top: auto; color: #687c9a; font-size: 12.5px; }
+.foot > svg, .blue { color: var(--b); }
+
+.list { grid-template-columns: 1fr; gap: 12px; }
+.list .card { display: grid; grid-template-columns: 90px 1fr 220px; padding-left: 98px; align-items: center; }
+.list .mini { left: 8px; width: 74px; top: 50%; transform: translateY(-50%); }
+.list .done-badge { left: auto; right: 16px; top: 12px; }
+.list .card.is-done .num { margin-top: 0; }
+.list strong, .list p, .list .foot { margin: 0; }
+.list .foot { grid-column: 3; grid-row: 1 / 3; padding: 0; border: 0; justify-content: flex-end; }
+.list p { grid-column: 2; }
+
+footer { border-top: 1px solid var(--line); padding: 24px 0; text-align: center; font-size: 13px; background: #fff; }
+footer a { text-decoration: none; font-weight: 500; }
+
+/* Panels / Chips / Graphs */
+.panel { padding: 24px; margin: 18px 0; }
+.panel p, details p { color: #465d7d; margin: 6px 0 14px; }
+.panel h3 { font-size: 19px; }
+.split { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; align-items: start; }
+.graph { position: relative; aspect-ratio: 1.24; }
+.graph > svg { width: 100%; height: 100%; }
+.node {
+  position: absolute; transform: translate(-50%, -50%);
+  background: #f0f6ff; color: #174ea8;
+  border: 1px solid #bdd6ff; border-radius: 30px;
+  padding: 8px 14px; white-space: nowrap; font-size: 13.5px; font-weight: 500;
+}
+.node.on, .node:hover, .chip.on { background: var(--b); color: #fff; border-color: var(--b); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.chip {
+  background: #eaf0fb; color: #364e70; border: 1px solid transparent;
+  border-radius: 9px; padding: 6px 13px; font-size: 13px; font-weight: 500;
+}
+.chip:hover { border-color: #9ec0fb; color: var(--b); }
+.link { display: block; text-align: left; padding: 12px 0; border-bottom: 1px solid var(--line); width: 100%; }
+.link:last-child { border-bottom: 0; }
+
+details { margin: 12px 0; padding: 15px 20px; }
+details[open] { border-color: #cbdcf7; }
+summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+summary b { margin-right: 12px; color: var(--b); }
+
+/* Branches */
+.branches { padding: 8px 0; }
+.branch, .branch > div { display: flex; align-items: center; justify-content: space-around; position: relative; }
+.branch { padding: 12px 0; }
+.branch b { width: 30%; text-align: center; background: #eff5ff; border-radius: 12px; padding: 10px 0; color: #174ea8; position: relative; border: 1px solid #d6e6ff; }
+.branch small { font: 12px ui-monospace, monospace; color: #4074d3; }
+.branch > div { width: 62%; flex-direction: column; gap: 10px; }
+.branch .node { position: relative; transform: none; width: 78%; padding: 8px 6px; }
+.branch::before, .branch > div::before, .ladder .branch:not(:last-child) b::after { content: ''; position: absolute; border: 1px solid #adcbfa; }
+.branch::before { left: 30%; right: 58%; }
+.branch > div::before { top: 24%; bottom: 24%; width: 20%; left: 4%; border-right: 0; }
+.ladder .branch > div { flex-direction: row; }
+.ladder .branch > div::before { width: 85%; height: 0; top: 50%; }
+.ladder .branch:not(:last-child) b::after { top: 100%; height: 45px; left: 50%; }
+.ladder .branch { padding: 22px 0; }
+
+/* Highlights */
+.hl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px; }
+.hl-card {
+  border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: #fff;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.hl-card.must { background: #fffcf5; border-color: #f3dfb3; }
+.hl-badge {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 6px;
+}
+.hl-badge.must { background: #fde68a; color: #78350f; }
+.hl-badge.key { background: #e6effe; color: #1d4ed8; }
+.hl-card h4 { font-size: 15.5px; color: var(--ink); }
+.hl-card p { font-size: 13.5px; color: #4c6282; line-height: 1.7; }
+
+/* PPT Stage */
+.ppt-shell {
+  background: #eaf0fa; border: 1px solid #d5e1f5; border-radius: 20px; padding: 18px; margin-top: 14px;
+}
+.ppt-stage {
+  background: #fff; border-radius: 16px; border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(24, 52, 102, .08);
+  min-height: 410px; display: flex; flex-direction: column; overflow: hidden;
+}
+.ppt-cover {
+  flex: 1; padding: 40px 44px; display: flex; flex-direction: column; justify-content: space-between;
+  color: #fff; background: linear-gradient(125deg, #1b4fd6 0%, #2a6df4 55%, #0ea5e9 100%);
+}
+.ppt-cover h3 { font-size: clamp(24px, 3vw, 38px); line-height: 1.25; margin: 14px 0 8px; }
+.ppt-cover-pts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px; }
+.ppt-cover-pt {
+  background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.18);
+  border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-weight: 500;
+}
+.ppt-inner { padding: 26px 32px; flex: 1; display: flex; flex-direction: column; }
+.ppt-head { border-bottom: 1px solid #eef2f9; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.ppt-head h3 { font-size: 21px; margin-top: 6px; color: var(--ink); }
+.ppt-tag { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 6px; background: #edf4ff; color: #1d54cf; }
+.ppt-star { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #fef3c7; color: #92400e; margin-left: 6px; }
+.ppt-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.ppt-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+.ppt-table th { background: #102344; color: #fff; padding: 10px 13px; font-weight: 600; }
+.ppt-table td { padding: 10px 13px; border-top: 1px solid #eef2f9; color: #364d6d; vertical-align: top; }
+.ppt-table tr:nth-child(even) td { background: #f8fbff; }
+.ppt-table td:first-child { font-weight: 700; color: var(--ink); }
+.ppt-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.ppt-cards.c3 { grid-template-columns: repeat(3, 1fr); }
+.ppt-c { background: #f4f8ff; border: 1px solid #dce8fd; border-radius: 12px; padding: 14px 16px; }
+.ppt-c h4 { font-size: 14.5px; color: var(--ink); margin-bottom: 5px; }
+.ppt-c p { font-size: 13px; color: #476082; line-height: 1.65; }
+.ppt-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ppt-col { background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.ppt-col h4 { font-size: 14.5px; color: var(--b); padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.ppt-col ul { margin: 0; padding-left: 18px; font-size: 13px; color: #3d5475; line-height: 1.75; }
+.ppt-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ppt-step { background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.ppt-step b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 12px; margin-bottom: 8px; }
+.ppt-step h4 { font-size: 14px; margin-bottom: 4px; }
+.ppt-step p { font-size: 12.5px; color: #506684; line-height: 1.6; }
+.ppt-code { background: #0f172a; color: #86efac; border-radius: 12px; padding: 16px; overflow-x: auto; font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; margin: 10px 0 0; }
+.ppt-foot { margin-top: 12px; background: #eff6ff; border: 1px solid #d5e5ff; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #1d4487; }
+.ppt-controls {
+  margin-top: 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.ppt-notes { margin-top: 10px; background: #fffdf5; border: 1px solid #f0e1ba; border-radius: 12px; padding: 12px 16px; font-size: 13px; color: #5f4b18; }
+.ppt-shell.is-full { position: fixed; inset: 0; z-index: 60; margin: 0; border-radius: 0; overflow: auto; display: flex; flex-direction: column; }
+.ppt-shell.is-full .ppt-stage { flex: 1; }
+
+/* Knowledge Checklist / Mindmap / Acronyms */
+.check-item {
+  width: 100%; display: flex; align-items: flex-start; gap: 12px; text-align: left;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #f9fbff; margin-bottom: 9px;
+}
+.check-item:hover { border-color: #9ec0fb; color: inherit; }
+.check-item.checked { background: var(--ok-soft); border-color: #b8e8d3; }
+.check-box {
+  width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; border-radius: 6px;
+  border: 1.8px solid #b5c6e0; background: #fff; color: transparent;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800;
+}
+.check-item.checked .check-box { background: #0d9488; border-color: #0d9488; color: #fff; }
+.check-item.checked .check-txt { color: #647b96; text-decoration: line-through; }
+
+.mm-wrap { display: flex; gap: 22px; align-items: center; margin-top: 16px; }
+.mm-root {
+  flex-shrink: 0; min-width: 170px; text-align: center; padding: 20px 18px;
+  border-radius: 16px; color: #fff; font-weight: 800; font-size: 16px;
+  background: linear-gradient(135deg, #2164ed, #0ea5e9); box-shadow: 0 8px 22px rgba(33, 100, 237, .24);
+}
+.mm-branches { flex: 1; border-left: 2px solid #cbdcf7; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; }
+.mm-br { background: #f6f9fe; border: 1px solid var(--line); border-radius: 12px; padding: 12px 15px; }
+.mm-br-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14.5px; color: var(--ink); }
+.mm-children { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.mm-child { background: #fff; border: 1px solid #e1e9f6; border-radius: 9px; padding: 8px 11px; font-size: 12.5px; color: #3d5475; }
+
+.acr-input { border: 1px solid #bfd3f7; border-radius: 10px; padding: 8px 12px; background: #f8fbff; font-size: 13.5px; width: 240px; margin: 0; }
+.acr-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 14px; }
+.acr-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+.acr-table th { background: #102344; color: #fff; padding: 10px 14px; }
+.acr-table td { padding: 10px 14px; border-top: 1px solid #edf1f8; }
+.acr-table tr:nth-child(even) td { background: #f8fbff; }
+.acr-abbr { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; color: var(--b); }
+
+/* Quiz */
+.quiz-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 12px;
+  box-shadow: 0 3px 12px rgba(40, 71, 121, .03);
+}
+.quiz-q { font-weight: 700; font-size: 15px; color: var(--ink); display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.q-tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 5px; margin-right: 6px; vertical-align: middle; }
+.q-ch { background: #edf1f7; color: #4a607e; }
+.q-mc { background: #e8f0ff; color: #1d4ed8; }
+.q-tf { background: #e6f7f5; color: #0f766e; }
+.q-res { flex-shrink: 0; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+.q-res.ok { background: var(--ok-soft); color: var(--ok); }
+.q-res.bad { background: #ffe4df; color: #9c2f1d; }
+.quiz-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+.q-opt {
+  display: flex; align-items: center; gap: 9px; text-align: left;
+  border: 1px solid #dbe5f3; background: #f8fbff; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; color: #2f4666;
+}
+.q-opt:hover { border-color: var(--b); background: #eff5ff; color: var(--ink); }
+.q-opt .q-key {
+  width: 22px; height: 22px; flex-shrink: 0; border-radius: 99px; background: #fff;
+  border: 1px solid #d1dced; display: grid; place-items: center; font-size: 11.5px; font-weight: 700;
+}
+.q-opt.good { background: #d8f8ec; border-color: #6fd3ae; color: #075f47; font-weight: 600; }
+.q-opt.bad { background: #ffe4df; border-color: #f4aca0; color: #9c2f1d; }
+.q-opt.dim { opacity: .55; }
+.q-exp { margin-top: 10px; background: #eff6ff; border: 1px solid #d8e7ff; border-radius: 10px; padding: 9px 13px; font-size: 13px; color: #1d4487; }
+
+/* Video & Library */
+.film {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; background: #f2f7ff; border: 1px solid #e0ebff; border-radius: 12px; margin: 12px 0;
+}
+.film:hover { border-color: var(--c); box-shadow: 0 4px 14px rgba(24, 92, 223, .08); }
+.film-play { display: flex; align-items: center; gap: 12px; text-align: left; flex: 1; min-width: 0; color: #122e52; }
+.film-play svg { flex-shrink: 0; color: var(--c); }
+.film-play small { display: block; color: var(--c); font-size: 12px; font-weight: 600; }
+.film-play b { display: block; font-size: 14px; line-height: 1.4; }
+.film-ext {
+  flex-shrink: 0; white-space: nowrap; text-decoration: none;
+  font-size: 12px; font-weight: 600; color: #476082;
+  background: #fff; border: 1px solid #d5e2f5; padding: 5px 10px; border-radius: 8px;
+}
+.film-ext:hover { border-color: var(--c); color: var(--c); }
+.video-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0b1220; border-radius: 12px; overflow: hidden; margin-top: 12px; }
+.video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.library { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 18px; }
+.library .panel { margin: 0; padding: 18px; }
+
+/* Dialog */
+dialog {
+  border: none; border-top: 4px solid var(--accent, #2164ed);
+  border-radius: 18px; padding: 24px 26px;
+  width: min(740px, 94vw); max-height: 88dvh;
+  color: inherit; box-shadow: 0 24px 64px rgba(10, 32, 72, .24);
+}
+dialog::backdrop { background: rgba(9, 36, 74, .44); backdrop-filter: blur(5px); }
+dialog input { border: 1px solid #aec9fa; border-radius: 10px; padding: 11px 14px; width: 100%; margin: 12px 0 16px; background: #f9fbff; }
+article { padding: 13px 0; border-bottom: 1px solid var(--line); }
+article p { color: #465d7d; margin-top: 4px; font-size: 14px; }
+.hint { background: #eff6ff; padding: 15px 17px; border-radius: 12px; margin-top: 16px; border: 1px solid #d5e5ff; }
+.choice { display: block; background: #fff; border: 1px solid #dbe7fa; border-radius: 9px; width: 100%; text-align: left; margin: 8px 0; padding: 9px 13px; font-size: 14px; }
+.choice.good { background: #d8f8ec; border-color: #7edbb7; color: #075f47; font-weight: 600; }
+.choice.bad { background: #ffe4df; border-color: #f4aca0; color: #9c2f1d; }
+#feedback { margin-top: 8px; font-size: 13.5px; color: #2b4568; }
+.stage { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; border-bottom: 1px solid var(--line); padding: 18px 0; }
+.stage:last-child { border: none; }
+.stage b { color: var(--b); }
+
+@media (max-width: 1120px) {
+  .wrap { width: 94%; }
+  nav button { font-size: 14px; }
+  nav { gap: 14px; }
+  .grid:not(.list) { grid-template-columns: repeat(2, 1fr); }
+  .stats-strip { grid-template-columns: repeat(3, 1fr); }
+  .ppt-cards.c3, .ppt-steps { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .bar { flex-wrap: wrap; height: auto; padding-top: 10px; gap: 6px; }
+  nav { order: 3; width: 100%; overflow-x: auto; height: 42px; justify-content: flex-start; gap: 18px; }
+  .split, .mm-wrap { display: block; }
+  .mm-branches { border-left: 0; padding-left: 0; margin-top: 14px; }
+  .library, .hl-grid, .ppt-split { grid-template-columns: 1fr; }
+  .copy { width: 62%; }
+  .list .card { grid-template-columns: 1fr; padding-left: 20px; }
+  .list .mini { display: none; }
+  .list .foot, .list p { grid-column: auto; grid-row: auto; }
+  .list .foot { margin-top: 10px; justify-content: space-between; }
+}
+@media (max-width: 680px) {
+  .wrap { width: 92%; }
+  .hero .wrap { display: block; }
+  .copy { width: 100%; padding: 26px 0 0; }
+  h1 { font-size: 7.2vw; }
+  .art { position: relative; width: 115%; margin: -4% -7% -8%; right: auto; }
+  .stats-strip { grid-template-columns: repeat(2, 1fr); margin-top: 14px; }
+  .grid:not(.list), .quiz-opts, .ppt-cards, .ppt-cards.c3, .ppt-steps, .mm-children, .ppt-cover-pts { grid-template-columns: 1fr; }
+  .bar nav { display: grid; grid-template-columns: repeat(4, 1fr); height: auto; gap: 3px; padding-bottom: 6px; }
+  .bar nav button { height: 34px; font-size: 12.5px; justify-content: center; }
+  .bar nav .on { background: #edf4ff; border-radius: 7px; }
+  .bar nav .on::after { display: none; }
+  .nav-badge { display: none; }
+  .acr-input { width: 100%; }
+  .ppt-inner, .ppt-cover { padding: 18px; }
+  .stage { display: block; }
+  .graph { aspect-ratio: .9; }
+  .node { font-size: 11px; padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="nav-home-link" href="index.html" style="text-decoration:none;color:#1d4ed8;font-weight:600;font-size:13px;padding:6px 10px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;white-space:nowrap;flex-shrink:0;">← 返回首页</a><button class="brand" onclick="go('home')">
+      <svg width="32" height="34" viewBox="0 0 36 38"><path fill="#2165f1" d="M1 10 18 1 35 10 18 19ZM1 15 18 24 35 15V21L18 30 1 21Z"></path><path fill="#56baff" d="M1 25 18 34 35 25V29L18 38 1 29Z"></path></svg>
+      知域课堂
+    </button>
+    <nav id="top-nav"></nav>
+    <div class="tools" id="tools"></div>
+  </div>
+</header>
+<main></main>
+<footer>林子雨 编著《大数据技术原理与应用》第 3 版 · 第 1–8 章　<a href="https://dblab.xmu.edu.cn/post/2020112601/" target="_blank" rel="noopener">教材官网 ↗</a></footer>
+<dialog id="box"></dialog>
+
+<script>
+// ==================== 课程核心数据（第 1–8 章完整整合） ====================
+const CHAPTERS = [
+  {
+    id: 1,
+    code: '第1章',
+    title: '大数据概述',
+    subtitle: '时代背景、5V特征（含真实性）、三大转变与技术生态',
+    pages: '教材 P2–P28',
+    badgeClass: 'bg-blue-50 text-blue-700 ring-blue-200',
+    accentBg: 'from-blue-600 to-indigo-700',
+    summary: '涵盖三次信息化浪潮与技术支撑、大数据 5V 特征（教材4V + 课堂扩展 Veracity 真实性）、科研第四范式、思维三大转变、四大计算模式及云计算/物联网关系。',
+    keyTags: ['5V特征(含Veracity)', '三次浪潮', '第四范式', '四大计算模式', '云计算', '物联网'],
+    highlights: [
+      { level: '必考', title: '大数据 5V 核心特征', detail: '教材原版仅列出 4V（Volume 数据量大、Variety 类型繁多、Velocity 处理速度快、Value 价值密度低）。课堂与行业通用标准须补充第 5 个 V：Veracity（真实性）——指数据的准确性、可信度、噪声与异常值治理。' },
+      { level: '必考', title: '思维方式的三大转变（舍恩伯格）', detail: '① 全样而非抽样；② 效率而非精确；③ 相关而非因果。' },
+      { level: '重点', title: '科学研究的第 4 种范式（吉姆·格雷）', detail: '实验科学 → 理论科学 → 计算科学 → 数据密集型科学（先有海量数据，再通过计算挖掘未知规律）。' }
+    ],
+    slides: [
+      {
+        title: '第1章 大数据概述',
+        tag: '课程封面',
+        type: 'cover',
+        subtitle: '大数据技术原理与应用——概念、存储、处理、分析与应用（第3版）',
+        points: ['1.1 三次信息化浪潮与技术支撑', '1.2 大数据 5V 特征（含 Veracity 真实性扩展）', '1.3–1.4 第4范式与思维三大转变', '1.5–1.8 关键技术、计算模式、云计算与物联网'],
+        notes: '本课为全书导论。务必提醒学生：教材原文写的是“4V”，但考试与学术界常考“5V”，要能准确说出第 5 个 V —— Veracity（真实性）。'
+      },
+      {
+        title: '1.1 三次信息化浪潮',
+        tag: '时代背景 · 表1-1',
+        keyHighlight: true,
+        type: 'table',
+        headers: ['信息化浪潮', '发生时间', '标志', '解决的问题', '代表企业'],
+        rows: [
+          ['第一次', '1980年前后', '个人计算机 (PC)', '信息处理', 'Intel、AMD、IBM、苹果、微软、联想'],
+          ['第二次', '1995年前后', '互联网', '信息传输', '雅虎、谷歌、阿里巴巴、百度、腾讯'],
+          ['第三次', '2010年前后', '大数据、云计算和物联网', '信息爆炸', '亚马逊、谷歌、IBM、Cloudera、阿里云']
+        ],
+        footer: '数据产生方式 3 阶段：运营式系统（被动/数据库） → 用户原创内容（Web 2.0/主动） → 感知式系统（物联网/自动）',
+        notes: 'IBM 前 CEO 郭士纳提出“IT 领域每隔 15 年迎来一次重大变革”。'
+      },
+      {
+        title: '1.2 大数据的 5V 核心特征（含真实性）',
+        tag: '★ 课堂重点',
+        keyHighlight: true,
+        type: 'cards5',
+        cards: [
+          { icon: 'layers', title: 'Volume · 数据量大', desc: '大数据摩尔定律：每两年翻一倍；2020年全球约44ZB。单位 Byte→KB→MB→GB→TB→PB→EB→ZB（1024进位）。', color: 'blue' },
+          { icon: 'shapes', title: 'Variety · 类型繁多', desc: '结构化数据约占10%（关系库），非结构化数据约占90%（邮件、音视频、日志、位置信息）。', color: 'indigo' },
+          { icon: 'zap', title: 'Velocity · 处理速度快', desc: '强调秒级响应的实时处理（如1分钟微博2万条、LHC每秒700MB数据）。', color: 'amber' },
+          { icon: 'gem', title: 'Value · 价值密度低', desc: '海量原始数据中价值信息高度分散（如监控视频仅事故发生那几秒有价值）。', color: 'emerald' },
+          { icon: 'shield-check', title: 'Veracity · 真实性【课堂补充】', desc: '教材原版为4V，通用及课堂扩展第5个V！关注数据准确性、可信度、去噪与异常值清洗。', color: 'blue' }
+        ],
+        notes: '★ 老师画重点：考试中若问“大数据特征”，建议按 5V（Volume、Variety、Velocity、Value、Veracity）完整作答，并标注 Veracity 为教材4V基础上的核心扩展！'
+      },
+      {
+        title: '1.3 科研第四范式与思维三大转变',
+        tag: '★ 必考 · 图1-6',
+        keyHighlight: true,
+        type: 'split',
+        leftTitle: '科学研究的 4 种范式（吉姆·格雷）',
+        leftItems: ['第1范式：实验科学（伽利略比萨斜塔实验）', '第2范式：理论科学（牛顿力学三大定律）', '第3范式：计算科学（1946年 ENIAC，先假设再验证）', '第4范式：数据密集型科学（先有数据，再发现规律）'],
+        rightTitle: '思维方式的 3 大转变（舍恩伯格）',
+        rightItems: ['全样而非抽样：借助分布式系统直接分析全集', '效率而非精确：无抽样放大误差，追求秒级响应', '相关而非因果：关注“是什么”，而非强求“为什么”'],
+        notes: '常考简答题：区分计算科学与数据密集型科学；解释淘宝推荐“防盗锁与坐垫”为何体现相关而非因果。'
+      },
+      {
+        title: '1.5–1.6 大数据关键技术与四大计算模式',
+        tag: '技术全景 · 表1-6',
+        type: 'table',
+        headers: ['计算模式', '解决的核心问题', '代表产品 / 框架'],
+        rows: [
+          ['批处理计算', '针对大规模数据（>1TB）的批量处理', 'MapReduce、Spark'],
+          ['流计算', '针对实时动态流数据的秒级响应计算', 'Flink、Storm、S4、Spark Streaming'],
+          ['图计算', '针对大规模图结构数据（社交网络、路径）', 'Pregel、GraphX、Giraph、PowerGraph'],
+          ['查询分析计算', '超大规模数据的交互式查询分析', 'Dremel、Hive、Cassandra、Impala']
+        ],
+        footer: '全流程技术四层：数据采集与预处理 → 数据存储与管理 → 数据处理与分析 → 数据安全与隐私保护',
+        notes: '强调 MapReduce 并非万能，流计算与图计算有各自专用框架。'
+      },
+      {
+        title: '1.8 大数据、云计算与物联网的关系',
+        tag: '生态关系 · 图1-16',
+        type: 'triad',
+        items: [
+          { title: '云计算', role: '技术基础 / 算力底座', desc: 'IaaS / PaaS / SaaS；公有/私有/混合云。核心：虚拟化（VMware/Docker）、分布式存储、分布式计算、多租户。', color: 'sky' },
+          { title: '大数据', role: '核心价值 / 练兵场', desc: '侧重海量数据存储与分析挖掘价值；为云计算提供用武之地，为物联网提供分析支撑。', color: 'blue' },
+          { title: '物联网', role: '重要数据来源', desc: '四层架构：感知层（RFID/二维码/传感器）、网络层、处理层、应用层。实现物物相连。', color: 'teal' }
+        ],
+        notes: '记法：物联网=神经末梢/数据来源，云计算=肌肉骨骼/算力底座，大数据=大脑分析。'
+      }
+    ]
+  },
+  {
+    id: 2,
+    code: '第2章',
+    title: '大数据处理架构 Hadoop',
+    subtitle: '发展简史、特性、生态系统与 Linux 伪分布式部署',
+    pages: '教材 P29–P43',
+    badgeClass: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+    accentBg: 'from-indigo-600 to-violet-700',
+    summary: '讲解 Apache Hadoop 的起源、7大特性、版本演进（1.0/2.0/3.0）、完整生态系统组件及 Ubuntu 下的伪分布式安装配置。',
+    keyTags: ['Hadoop 3.1.3', '生态系统', 'core-site.xml', 'hdfs-site.xml', 'SSH免密'],
+    highlights: [
+      { level: '重点', title: 'Hadoop 两大核心组件与起源', detail: '源自 Apache Nutch（Doug Cutting），模仿 Google GFS → HDFS，Google MapReduce → Hadoop MapReduce。' },
+      { level: '必考', title: 'Hadoop 三代演进与 JDK 版本', detail: 'Hadoop 2.0 新增 YARN 与 HDFS HA（依赖 JDK 1.7）；Hadoop 3.0（教材 3.1.3）要求 JDK 1.8，新增擦除编码与多 NameNode。' }
+    ],
+    slides: [
+      { title: '第2章 大数据处理架构 Hadoop', tag: '课程封面', type: 'cover', subtitle: '分布式计算事实标准 · 生态系统与安装实践', points: ['2.1 Hadoop 简介与 7 大特性', '2.1.5 Hadoop 1.0 / 2.0 / 3.0 演进', '2.2 Hadoop 生态系统组件', '2.3 伪分布式安装 6 步法'], notes: '理论 2 学时 + 实验 1。' },
+      { title: '2.1 Hadoop 起源与 7 大特性', tag: '架构概述', type: 'split', leftTitle: '发展简史', leftItems: ['2002年：Apache Nutch 遇到网页扩展瓶颈', '2003–2004年：Google 发表 GFS、MapReduce 论文', '2006年：Hadoop 独立成为子项目', '2008年：Apache 顶级项目；2009年 1TB 排序 62 秒'], rightTitle: '7 大特性', rightItems: ['高可靠性 · 高效性（PB级）', '高可扩展性（数千廉价节点）', '高容错性（多副本与任务重分配）', '成本低 · 运行于 Linux · 支持多语言'], notes: 'Hadoop 名字源于 Doug Cutting 儿子的小象玩具。' },
+      { title: '2.1.5 Hadoop 三代版本演进', tag: '★ 重点对比', keyHighlight: true, type: 'table', headers: ['世代', '版本号', 'JDK', '核心变化'], rows: [['1.0', '0.20.x / 1.0.x', '1.6+', 'HDFS + MapReduce'], ['2.0', '0.23.x / 2.x', '1.7', 'HDFS Federation + YARN'], ['3.0', '3.1.3（教材）', '1.8+', '擦除编码、多 NameNode、cgroup IO隔离']], footer: 'Cloudera 与 Hortonworks 已于 2018 年 10 月合并。', notes: '实验环境注意 JDK 1.8 与 Hadoop 3.1.3。' },
+      { title: '2.2 Hadoop 生态系统全景', tag: '★ 重点 · 图2-2', keyHighlight: true, type: 'cards4', cards: [{ icon: 'hard-drive', title: '存储与协作', desc: 'HDFS、HBase（列式库）、ZooKeeper（分布式协同）。', color: 'blue' }, { icon: 'cpu', title: '调度与计算', desc: 'YARN（资源调度）、MapReduce（并行计算）。', color: 'indigo' }, { icon: 'database', title: '数仓与挖掘', desc: 'Hive（HiveQL数仓）、Pig（数据流）、Mahout（ML库）。', color: 'violet' }, { icon: 'arrow-left-right', title: '采集与运维', desc: 'Flume（日志采集）、Sqoop（SQL-to-Hadoop）、Ambari（管理）。', color: 'teal' }], notes: '常考填空/连线：各组件英文名及对应功能。' },
+      { title: '2.3 伪分布式安装 6 步法', tag: '实验操作', type: 'steps', steps: [{ num: '01', title: '创建 hadoop 用户', desc: 'useradd -m hadoop 并加入 sudo' }, { num: '02', title: 'SSH 免密登录', desc: 'ssh-keygen -t rsa 写入 authorized_keys' }, { num: '03', title: '配置 JDK 1.8', desc: '设置 JAVA_HOME 环境变量' }, { num: '04', title: '解压 Hadoop 3.1.3', desc: '至 /usr/local/hadoop 并赋权' }, { num: '05', title: '修改 XML 配置', desc: 'core-site.xml(9000) / hdfs-site.xml(rep=1)' }, { num: '06', title: '格式化启动', desc: 'namenode -format → start-dfs.sh → jps' }], notes: 'jps 应看到 NameNode、SecondaryNameNode、DataNode。' }
+    ]
+  },
+  {
+    id: 3,
+    code: '第3章',
+    title: '分布式文件系统 HDFS',
+    subtitle: '架构原理、Block/NameNode、多副本策略与读写流程',
+    pages: '教材 P46–P66',
+    badgeClass: 'bg-teal-50 text-teal-700 ring-teal-200',
+    accentBg: 'from-teal-600 to-cyan-700',
+    summary: '深入解析 HDFS 的优缺点、块(64MB/128MB)、NameNode(FsImage/EditLog)、Secondary NameNode 非热备机制、机架感知副本放置、流水线复制及完整读写流程。',
+    keyTags: ['FsImage/EditLog', 'SecondaryNN', '机架感知', '流水线复制', '读写流程'],
+    highlights: [
+      { level: '必考', title: 'Secondary NameNode 不是热备份！', detail: '职责仅限于：①定期合并 FsImage 与 EditLog 缩短重启时间；②作为检查点备份元数据。t1~t2 期间数据仍可能丢失。' },
+      { level: '必考', title: '机架感知 3 副本放置策略', detail: '第1副本放本地/空闲节点；第2副本放不同机架；第3副本放与第1副本相同机架的其他节点。' },
+      { level: '重点', title: 'HDFS 读写数据流不经过 NameNode', detail: 'NameNode 仅维护命名空间与元数据，客户端直接与 DataNode 建立连接读写数据块。' }
+    ],
+    slides: [
+      { title: '第3章 分布式文件系统 HDFS', tag: '课程封面', type: 'cover', subtitle: '海量数据分布式存储核心 · 原理、容错与实践', points: ['3.2 设计目标与三大局限', '3.3 Block、NameNode 与 SecondaryNN', '3.5 机架感知副本与流水线复制', '3.6 读 / 写完整流程与 Java API'], notes: '重点掌握画图题：HDFS 读/写文件流程。' },
+      { title: '3.2 HDFS 目标与局限性', tag: '重点对比', type: 'split', leftTitle: '五大目标（优势）', leftItems: ['兼容廉价硬件', '流数据读写（高吞吐量）', 'GB/TB 级大数据集', '一次写入、多次读取', 'Java 跨平台'], rightTitle: '三大局限性', rightItems: ['不适合低延迟访问（应选 HBase）', '无法高效存海量小文件（元数据耗内存）', '不支持多用户并发写入与随机修改'], notes: '小文件计算：1000万文件 × 150B ≈ 3GB（含块目录元数据）。' },
+      { title: '3.3 NameNode 与 Secondary NameNode', tag: '★ 高频必考', keyHighlight: true, type: 'cards4', cards: [{ icon: 'box', title: 'Block（块）', desc: '教材第3章写默认 64MB（Hadoop 2/3 新版默认 128MB），远大于普通 OS 以最小化寻址开销。', color: 'teal' }, { icon: 'file-code', title: 'FsImage', desc: '元数据镜像文件，体量庞大，不直接实时写入更新。', color: 'blue' }, { icon: 'scroll-text', title: 'EditLog', desc: '操作日志，记录创建/删除/重命名，重启时重放恢复最新状态。', color: 'indigo' }, { icon: 'refresh-cw', title: 'Secondary NameNode', desc: '非热备份！定期合并 FsImage 与 EditLog + 检查点。', color: 'amber' }], notes: '说明版本差异：教材第3章写64MB，第7章习题12也指出较新版本默认128MB。' },
+      { title: '3.5 机架感知 3 副本放置策略', tag: '★ 必考 · 图3-7', keyHighlight: true, type: 'table', headers: ['副本', '放置策略（默认冗余因子 = 3）', '目的'], rows: [['第1副本', '集群内放发起节点；集群外选空闲节点', '就近写入、负载均衡'], ['第2副本', '与第1副本【不同机架】的数据节点', '防整机架断电丢失'], ['第3副本', '与第1副本【相同机架】的其他节点', '兼顾可靠性与写带宽']], footer: '流水线复制：Client 写数据流，DataNode1 每收 4KB 边写本地边传给 DataNode2，再传 DataNode3。', notes: '读取时优先选择与客户端同一机架的副本。' },
+      { title: '3.6 HDFS 数据读 / 写完整流程', tag: '★ 核心考点 · 图3-8 / 3-9', keyHighlight: true, type: 'split', leftTitle: '读文件（open→read→close）', leftItems: ['1. open() 创建 DFSInputStream', '2. getBlockLocations() 向 NN 获取块位置（按距离排序）', '3. read() 连接最近 DN 读取', '4. 读完当前块切换下一块', '5. close() 关闭流'], rightTitle: '写文件（create→write→close）', rightItems: ['1. create() 创建 DFSOutputStream', '2. RPC 通知 NN 创建元数据', '3. write() 分包入队列并流水线写入 DN1→2→3', '4. ACK 确认包逆流返回客户端', '5. close() 后调用 complete()'], notes: '反复强调：用户数据不经过 NameNode！' }
+    ]
+  },
+  {
+    id: 4,
+    code: '第4章',
+    title: '分布式数据库 HBase',
+    subtitle: 'BigTable 映射、四维坐标、三层寻址与 HLog',
+    pages: '教材 P67–P97',
+    badgeClass: 'bg-violet-50 text-violet-700 ring-violet-200',
+    accentBg: 'from-violet-600 to-purple-700',
+    summary: '讲解 HBase 与 BigTable 的对应关系、四维坐标与面向列存储、Region 分裂与三层寻址结构，以及 MemStore/StoreFile/HLog 容错机制。',
+    keyTags: ['BigTable', '四维坐标', 'Region三层定位', '2³⁴容量', 'HLog/WAL'],
+    highlights: [
+      { level: '必考', title: 'HBase 三层寻址容量：2³⁴ 个 Region', detail: '教材第77页算式为 (128MB/1KB) × (128MB/1KB) = 2¹⁷ × 2¹⁷ = 2³⁴ 个 Region！（原书印刷曾误写为 2²⁴，请考试时按 2³⁴ 作答）。' },
+      { level: '必考', title: '四维坐标定位', detail: '[行键 Row Key, 列族 Column Family, 列限定符 Column Qualifier, 时间戳 Timestamp]。物理存储按列族分离且不存空值。' },
+      { level: '重点', title: 'HLog 共享机制优缺点', detail: '每个 RegionServer 所有 Region 共用一个 HLog，优点是减少磁盘寻址提升写性能；缺点是故障恢复时需先按 Region 拆分再分发。' }
+    ],
+    slides: [
+      { title: '第4章 分布式数据库 HBase', tag: '课程封面', type: 'cover', subtitle: '高可靠、高性能、面向列、可伸缩的分布式数据库', points: ['4.1–4.2 BigTable 对应关系与关系库对比', '4.3 四维坐标、概念视图与物理视图', '4.4 Region 分裂与三层定位（2³⁴）', '4.5–4.6 Store/HLog 机制与 Shell/API'], notes: '重点突破：三层寻址计算与 HLog 容错。' },
+      { title: '4.1 HBase 与 BigTable 及关系库对比', tag: '重点 · 表4-1', type: 'table', headers: ['维度', '关系数据库 (RDBMS)', 'HBase'], rows: [['底层技术', '关系代数', 'BigTable (GFS→HDFS, MR→MR, Chubby→ZK)'], ['存储模式', '面向行 (NSM)', '面向列族 (DSM)，空列不存'], ['索引', '多列复杂索引', '唯一索引：行键 (字典序)'], ['版本维护', '更新覆盖旧值', '保留多版本时间戳'], ['扩展性', '难以横向扩展', '廉价机群横向扩展']], footer: '局限：不支持跨行事务原子性，不支持复杂多表 Join。', notes: '6种访问接口：Native Java、Shell、Thrift、REST、Pig、Hive。' },
+      { title: '4.3 四维坐标与稀疏映射表', tag: '★ 必考 · 图4-2', keyHighlight: true, type: 'cards4', cards: [{ icon: 'key', title: '1. 行键 Row Key', desc: '唯一标识行（字典序存储），最大64KB。', color: 'violet' }, { icon: 'columns-3', title: '2. 列族 Column Family', desc: '建表时预定义，访问控制与物理存储单元。', color: 'purple' }, { icon: 'tag', title: '3. 列限定符 Qualifier', desc: '具体列，动态添加，不同行可完全不同。', color: 'indigo' }, { icon: 'clock', title: '4. 时间戳 Timestamp', desc: '64位整型，降序存储，默认读最新版本。', color: 'blue' }], notes: '物理视图不存储空值，查询空单元格直接返回 null。' },
+      { title: '4.4 Region 三层定位结构', tag: '★ 必考 · 表4-6', keyHighlight: true, type: 'table', headers: ['层级', '名称', '作用', '寻址容量'], rows: [['第1层', 'ZooKeeper 文件', '记录 -ROOT- 表位置与 Master 地址', '首次必查'], ['第2层', '-ROOT- 表', '记录 .META. 表位置（不可分裂）', '固定 1 个 Region (128MB)'], ['第3层', '.META. 表', '记录用户表 Region 位置（全驻内存）', '2¹⁷ × 2¹⁷ = 2³⁴ 个 Region']], footer: '【核校】教材 P77 曾把 2¹⁷ × 2¹⁷ 误印为 2²⁴，按正确数学计算应为 2³⁴ 个！客户端会缓存位置，读写全程不经 Master。', notes: '提醒学生注意第77页的印刷笔误。' },
+      { title: '4.5 Store 与 HLog (WAL) 机制', tag: '★ 必考 · 图4-10', keyHighlight: true, type: 'split', leftTitle: '读写与 Store 生命周期', leftItems: ['写：先写 HLog，再写内存 MemStore 后返回 commit()', '读：先查 MemStore，未命中查磁盘 StoreFile(HFile)', '刷新：MemStore 满则 flushcache() 生成新 StoreFile', '合并/分裂：文件数达阈值 compact()；过大则分裂 Region'], rightTitle: 'HLog 共享设计', rightItems: ['每台 RegionServer 所有 Region 共享 1 个 HLog', '优点：顺序追加写，减少磁盘寻址，提升写性能', '缺点：宕机时 Master 需先拆分 HLog 再分发各节点重放'], notes: '高频简答题：为什么所有 Region 共用一个 HLog？' }
+    ]
+  },
+  {
+    id: 5,
+    code: '第5章',
+    title: 'NoSQL 数据库',
+    subtitle: '四大类型、CAP理论、BASE模型、最终一致性与 NewSQL',
+    pages: '教材 P98–P111',
+    badgeClass: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+    accentBg: 'from-indigo-600 to-sky-600',
+    summary: '讲解关系库在 Web 2.0 的局限、NoSQL 四大类型（键值/列族/文档/图）、CAP 三选二、BASE 原则与 ACID 对比、5种最终一致性及 NewSQL 演进。',
+    keyTags: ['四大NoSQL', 'CAP理论', 'BASE', '最终一致性', 'NewSQL'],
+    highlights: [
+      { level: '必考', title: 'CAP 理论代表产品归类', detail: 'CA（放弃P）：MySQL、SQL Server、PostgreSQL；CP（放弃A）：HBase、MongoDB、Neo4j、Redis；AP（放弃C）：Cassandra、Dynamo、CouchDB、Riak。' },
+      { level: '必考', title: 'ACID vs BASE', detail: 'ACID（原子/一致/隔离/持久，强一致）；BASE（基本可用/软状态/最终一致性，高可用）。' }
+    ],
+    slides: [
+      { title: '第5章 NoSQL 数据库', tag: '课程封面', type: 'cover', subtitle: '非关系型数据库革命 · 三大基石与架构多元共存', points: ['5.2–5.3 兴起原因与关系库 11 项对比', '5.4 四大 NoSQL 类型', '5.5 CAP、BASE 与 5 种最终一致性', '5.6 NewSQL 与三足鼎立'], notes: '理解不同业务场景下数据库选型依据。' },
+      { title: '5.4 NoSQL 四大类型', tag: '★ 必考 · 图5-1', keyHighlight: true, type: 'cards4', cards: [{ icon: 'key-round', title: '键值数据库', desc: 'Redis/Memcached/Riak。高并发写、会话/缓存/购物车；弱于条件查询。', color: 'blue' }, { icon: 'columns-2', title: '列族数据库', desc: 'HBase/Cassandra/BigTable。海量分布存储、查询快易扩展。', color: 'violet' }, { icon: 'file-json', title: '文档数据库', desc: 'MongoDB/CouchDB。JSON/BSON，可对内容建索引，模式灵活。', color: 'amber' }, { icon: 'git-fork', title: '图数据库', desc: 'Neo4j/OrientDB。顶点和边存储关系，适合社交网络/推荐/知识图谱。', color: 'teal' }], notes: '区分键值与文档数据库：文档数据库对 Value 可见并可建索引。' },
+      { title: '5.5.1 CAP 理论三选二', tag: '★ 必考 · 图5-4', keyHighlight: true, type: 'triad', items: [{ title: 'CA（放弃 P）', role: '一致 + 可用', desc: '单机易实现，但扩展性差。代表：MySQL、SQL Server、PostgreSQL。', color: 'sky' }, { title: 'CP（放弃 A）', role: '一致 + 分区容忍', desc: '网络分区时等待同步一致。代表：HBase、MongoDB、Neo4j、Redis、BigTable。', color: 'violet' }, { title: 'AP（放弃 C）', role: '可用 + 分区容忍', desc: '优先可用，容忍短暂不一致。代表：Cassandra、Dynamo、CouchDB、Riak。', color: 'blue' }], notes: 'BASE 即 Basically Available、Soft-state、Eventual consistency。' },
+      { title: '5.5.3 最终一致性与 5.6 NewSQL', tag: '重点概念', type: 'split', leftTitle: '5 种最终一致性', leftItems: ['因果一致性', '“读己之所写”一致性', '会话一致性（Session）', '单调读一致性', '单调写一致性'], rightTitle: 'OldSQL · NoSQL · NewSQL 共存', rightItems: ['One Size Fits All 已失效', 'NewSQL = 横向扩展 + SQL + ACID', '代表：Google Spanner（GPS+原子钟 <10ms）、VoltDB、Amazon RDS'], notes: '注意“不一致窗口”概念。' }
+    ]
+  },
+  {
+    id: 6,
+    code: '第6章',
+    title: '云数据库',
+    subtitle: '概念特性、主流产品与阿里 UMP 系统架构深度解析',
+    pages: '教材 P115–P128',
+    badgeClass: 'bg-sky-50 text-sky-700 ring-sky-200',
+    accentBg: 'from-sky-600 to-blue-700',
+    summary: '讲解云计算 IaaS/PaaS/SaaS、云数据库 7 大特性、与自建数据库对比、Amazon/Google/Microsoft 代表产品，以及阿里巴巴 UMP 系统的组件、读写分离与资源隔离机制。',
+    keyTags: ['云数据库特性', 'DynamoDB', 'SQL Azure', '阿里UMP', '300ms读写分离', '资源隔离'],
+    highlights: [
+      { level: '必考', title: 'UMP 读写分离与 300ms 计时器', detail: 'Proxy 路由写操作至主库、读操作均衡至主从库。写入后开启 300ms 计时器，300ms 内所有读操作强制走主库，防止主从复制延迟读到旧数据。' },
+      { level: '重点', title: 'UMP 两种资源隔离方式（表6-4）', detail: '① 用 Cgroup 限制 MySQL 进程资源（适用多实例共享物理机）；② 在 Proxy 端限制 QPS（适用多用户共享同一 MySQL 实例）。' },
+      { level: '重点', title: 'ZooKeeper 在 UMP 中的 3 大作用', detail: '① 全局配置服务器；② 提供分布式锁（选出唯一 Controller 总管）；③ 监控所有 MySQL 实例存活状态。' }
+    ],
+    slides: [
+      { title: '第6章 云数据库', tag: '课程封面', type: 'cover', subtitle: '部署在云计算环境中的虚拟化数据库服务', points: ['6.1 云计算基础与云数据库 7 大特性', '6.2 Amazon / Google / Microsoft 等产品', '6.3 阿里 UMP 系统架构与核心组件', '6.3.3 容灾、300ms读写分离与资源隔离'], notes: '本章是云计算与数据库结合的实战案例，UMP 是绝对重点。' },
+      { title: '6.1 云数据库 7 大特性', tag: '重点 · 表6-2', type: 'cards4', cards: [{ icon: 'maximize-2', title: '动态可扩展 & 免维护', desc: '按需分钟级弹性扩容；服务商 7×24h 专业运维。', color: 'sky' }, { icon: 'shield', title: '高可用 & 安全', desc: '无单点故障、跨地域冗余（可用性 99.99%，可靠性 99.999%+）；数据隔离与多点备份。', color: 'blue' }, { icon: 'wallet', title: '较低的使用代价', desc: '多租户+按需付费。腾讯云测试：每元 QPS 从自建 24 次提至 83 次（+346%）。', color: 'emerald' }, { icon: 'plug', title: '易用 & 高性能', desc: '兼容 MySQL 协议零改造迁移；大型分布式集群自动读写分离。', color: 'indigo' }], notes: '云数据库没有专属数据模型，后端仍多采用关系型（MySQL等）或 NoSQL。' },
+      { title: '6.2 主流云数据库代表产品', tag: '表6-3', type: 'table', headers: ['厂商', '代表产品', '核心特点'], rows: [['Amazon', 'SimpleDB / DynamoDB / RDS', 'DynamoDB 采用 md5_key 键值存储 + SSD 低延迟'], ['Google', 'Google Cloud SQL', '基于 MySQL，多数据中心复制，集成 App Engine'], ['Microsoft', 'SQL Azure', '虚拟化 SQL Server 集群（3~5台 VM + Fabric）'], ['国内厂商', '阿里云 RDS / 百度 / 腾讯', '兼容 MySQL/MongoDB/Redis 等多模型']], footer: '云数据库厂商三类：传统数据库厂商、云厂商、新兴厂商（Vertica/EnterpriseDB 等）。', notes: '注意 SimpleDB 的局限：单表限制、仅支持最终一致性。' },
+      { title: '6.3 UMP 依赖组件与核心角色', tag: '★ 重点 · 图6-3', keyHighlight: true, type: 'split', leftTitle: '4 大依赖开源组件', leftItems: ['Mnesia：Erlang 分布式库，存元数据与路由表', 'RabbitMQ：消息队列，节点间可靠异步通信', 'ZooKeeper：全局配置、分布式锁选总管、监控 MySQL', 'LVS：Linux 虚拟服务器，负载均衡唯一入口'], rightTitle: '核心服务器角色', rightItems: ['Controller：集群成员管理、故障恢复、迁移扩容', 'Proxy：协议路由、读写分离、分库分表、SQL 拦截', 'Agent：部署在 MySQL 节点，执行创建/备份/主从切换', '愚公系统：增量复制工具，支持不停机扩缩容迁移'], notes: '高频简答：UMP 如何用 ZooKeeper 避免多个 Controller 同时发起主备切换？答：分布式锁选唯一“总管”。' },
+      { title: '6.3.3 UMP 容灾、读写分离与资源隔离', tag: '★ 高频必考 · 表6-4', keyHighlight: true, type: 'table', headers: ['功能机制', '核心实现原理', '适用场景 / 关键参数'], rows: [['透明容灾', '每用户双实例（主库+从库），ZK 感知宕机后 RabbitMQ 通知 Proxy 切换', '用户无感知故障转移'], ['读写分离', '写走主库，读均衡主从；写入后开启计时器强制读主库', '默认 300ms 计时器'], ['资源隔离 ①', 'Cgroup 限制 MySQL 进程 CPU/内存/IOPS 上限', '多实例共享同一物理机'], ['资源隔离 ②', 'Controller 监控，Proxy 通过增加延迟限制 QPS', '多用户共享同一 MySQL 实例'], ['数据安全', 'SSL 加密连接、IP 白名单、操作日志、SQL 拦截（如 select *）', '保护商业机密']], footer: 'UMP 面向 3 类用户：小用户（共享实例）、中用户（独占实例）、大用户（分库分表多实例）。', notes: '300ms 是 UMP 非常爱考的细节数字！' }
+    ]
+  },
+  {
+    id: 7,
+    code: '第7章',
+    title: 'MapReduce',
+    subtitle: '计算向数据靠拢、Shuffle 详解、Combiner 与 WordCount 实战',
+    pages: '教材 P131–P151',
+    badgeClass: 'bg-amber-50 text-amber-800 ring-amber-300',
+    accentBg: 'from-amber-600 to-orange-700',
+    summary: '深入讲解分布式并行编程模型 MapReduce、“计算向数据靠拢”理念、Map/Reduce 函数签名、核心 Shuffle 全流程（溢写/分区/排序/Combiner/归并）及 WordCount Java 编程。',
+    keyTags: ['计算向数据靠拢', 'Shuffle核心', 'Combiner限制', '100MB/0.8溢写', 'WordCount'],
+    highlights: [
+      { level: '必考', title: 'MapReduce 核心理念：“计算向数据靠拢”', detail: '移动数据需要巨大网络开销，因此把计算任务调度到 HDFS 数据块所在节点就近执行（本地计算）。' },
+      { level: '必考', title: 'Shuffle 过程关键参数（奇迹发生的地方）', detail: 'Map 端缓存默认 100MB，溢写比例 0.8（80MB 触发 Spill）；分区默认 hash(key) mod R；溢写文件数 > min.num.spills.for.combine(默认3) 可再 Combiner；Reduce 端每轮归并 io.sort.factor 默认 10。' },
+      { level: '易错必考', title: 'Combiner 不能随便用！', detail: 'Combiner 只能在不改变最终 Reduce 结果时使用：求和、最大值、最小值可用；求平均值、中位数绝不能直接用 Combiner！' }
+    ],
+    slides: [
+      { title: '第7章 MapReduce', tag: '课程封面', type: 'cover', subtitle: '大规模数据集并行编程模型 · Shuffle 与编程实践', points: ['7.1 “计算向数据靠拢”与 Map/Reduce 函数', '7.2 工作流程与核心 Shuffle 详解', '7.3–7.4 WordCount、关系代数与矩阵乘法', '7.5 Java API 编程与打包运行'], notes: 'Shuffle 是本章最核心的理论考点！' },
+      { title: '7.1 核心模型与设计理念', tag: '★ 必考 · 表7-1', keyHighlight: true, type: 'split', leftTitle: '核心理念：计算向数据靠拢', leftItems: ['2005年后摩尔定律渐失效 → 分布式并行编程', '移动计算比移动数据更经济，减少网络传输', '输入文件与最终结果存 HDFS；Map 中间结果存本地磁盘', '前提条件：任务可分解为互不依赖的小子数据集'], rightTitle: 'Map 与 Reduce 签名', rightItems: ['Map：⟨k1, v1⟩ → List(⟨k2, v2⟩)', 'Reduce：⟨k2, List(v2)⟩ → ⟨k3, v3⟩', 'key 无唯一性要求，同一输入可输出多个相同 key', '程序员只需实现 Map 与 Reduce，调度/容错由框架负责'], notes: '注意：InputSplit 是逻辑切分，不是物理切分！' },
+      { title: '7.2.3 Map 端 Shuffle（4步）', tag: '★ 核心考点 · 图7-4', keyHighlight: true, type: 'steps', steps: [{ num: '01', title: '执行 Map', desc: '从 HDFS 数据块读取输入，经 RecordReader 转为键值对' }, { num: '02', title: '写入缓存', desc: '序列化后先入内存缓存（默认 100MB），减少磁盘 I/O' }, { num: '03', title: '溢写 (Spill)', desc: '达 80%（80MB）触发：分区(hash mod R) → 排序 → 可选 Combiner' }, { num: '04', title: '文件归并', desc: '多溢写文件归并成一个有序分区大文件（>3个可再 Combiner）' }], notes: '重点解释：为什么是 80% 触发溢写？为了留出 20MB 空间保证后台溢写时不阻塞 Map 持续写入。' },
+      { title: '7.2.3 Reduce 端 Shuffle 与 Combiner', tag: '★ 易错必考 · 图7-5', keyHighlight: true, type: 'split', leftTitle: 'Reduce 端 Shuffle（3步）', leftItems: ['1. 领取数据（Fetch）：通过 JobTracker 获知后从各 Map 节点拉取', '2. 归并数据（Merge）：内存满则溢写，按 io.sort.factor（默认10）多轮归并', '3. 直接输入 Reduce：最后若干大文件不再合并成一个，直接喂给 Reduce'], rightTitle: 'Combiner 作用与使用限制', rightItems: ['本质：发生在 Map 端的局部 Reduce（称为“合并”）', '优点：大幅减少磁盘溢写与网络传输量', '可用场景：累加（SUM）、计数（COUNT）、最大值（MAX）', '禁用场景：求平均值（AVG）等不满足结合律的运算！'], notes: '记住：只有当所有 Map 完成后，Reduce 才能真正开始执行。' },
+      { title: '7.4–7.5 典型应用与 WordCount 运行', tag: '编程实践', type: 'table', headers: ['应用场景', 'Map 输出', 'Reduce 处理'], rows: [['词频统计 WordCount', '⟨单词, 1⟩', '相同单词累加求和'], ['关系选择 / 投影', '满足条件 ⟨t, t⟩ / 投影 ⟨t\', t\'⟩', '恒等输出 / 去重'], ['关系自然连接', '⟨连接键 b, ⟨表名, 剩余列⟩⟩', '两表记录笛卡尔匹配合并'], ['矩阵乘法 (两阶段串联)', '阶段1按公共列 j 连接；阶段2按键 ⟨i, k⟩ 聚合', '求和得到 P[i, k]']], footer: 'WordCount 打包运行命令：javac WordCount.java → jar -cvf WordCount.jar *.class → ./bin/hadoop jar WordCount.jar WordCount input output', notes: '可直接在「模块与知识点」第7章体验交互式 WordCount + Combiner 模拟器！' }
+    ]
+  },
+  {
+    id: 8,
+    code: '第8章',
+    title: 'Hadoop 再探讨',
+    subtitle: 'HDFS HA / 联邦、YARN 资源调度与 Pig / Tez / Kafka',
+    pages: '教材 P155–P171',
+    badgeClass: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    accentBg: 'from-emerald-600 to-teal-700',
+    summary: '梳理 Hadoop 1.0 缺陷与 2.0 演进：HDFS HA 热备防脑裂、HDFS 联邦（块池与挂载表）、YARN 三大组件与“一个集群多个框架”，以及生态组件 Pig、Tez(DAG)、Kafka。',
+    keyTags: ['HDFS HA', 'HDFS联邦', 'YARN放权', 'Container', 'Tez(DAG)', 'Kafka'],
+    highlights: [
+      { level: '必考', title: 'HDFS HA vs HDFS 联邦的区别', detail: 'HA（Active + Standby 热备，ZooKeeper 防“两个管家”）解决【单点故障】；联邦（多独立 NN + 块池 + 挂载表）解决【可扩展性、性能瓶颈、隔离性】，但不解决单点故障！' },
+      { level: '必考', title: 'YARN 的“放权”设计与三大组件', detail: '拆分原 JobTracker：① ResourceManager（全局资源分配与 AM 启动）；② ApplicationMaster（单作业调度监控容错）；③ NodeManager（单节点与 Container 容器管理）。' },
+      { level: '重点', title: 'Tez 与 Kafka 的定位', detail: 'Tez 是基于 DAG（有向无环图）的计算框架，优化 Hive/Pig 性能可提百倍；Kafka 是高吞吐量发布/订阅消息系统，充当大数据平台“数据交换枢纽”。' }
+    ],
+    slides: [
+      { title: '第8章 Hadoop 再探讨', tag: '课程封面', type: 'cover', subtitle: 'Hadoop 2.0 核心革新：HDFS HA、联邦与 YARN', points: ['8.1 Hadoop 1.0 缺陷与演进路线', '8.2 HDFS HA（热备）与 HDFS 联邦（块池）', '8.3 YARN 架构、8步流程与 MR1 对比', '8.4 新生态组件：Pig、Tez、Kafka'], notes: '本章将前面第2、3、7章串联升华，对比题非常多！' },
+      { title: '8.1 Hadoop 1.0 缺陷与改进（表8-1）', tag: '演进总览', type: 'table', headers: ['组件', 'Hadoop 1.0 核心问题', 'Hadoop 2.0 解决方案'], rows: [['HDFS 命名节点', '单一 NameNode，存在单点故障', 'HDFS HA（Active + Standby 热备份）'], ['HDFS 命名空间', '单一命名空间，内存受限且无隔离', 'HDFS 联邦（多独立 NN + 块池）'], ['MapReduce 1.0', 'JobTracker 大包大揽、Slot 槽浪费、仅支持 MR', '新一代资源调度框架 YARN']], footer: 'MR 1.0 常见其他不足：抽象层次低、迭代计算反复读写 HDFS 效率低、实时性差、无作业依赖管理。', notes: '引导记住：Oozie 解决作业依赖，Pig 解决抽象层次低，Tez 解决多余 MR 读写，Kafka 解决数据交换。' },
+      { title: '8.2 HDFS HA 与 HDFS 联邦', tag: '★ 高频对比 · 图8-1 / 8-2', keyHighlight: true, type: 'split', leftTitle: 'HDFS HA（解决单点故障）', leftItems: ['Active（活跃）+ Standby（待命）双 NameNode', '经共享存储（NFS / QJM / ZK）实时同步状态', 'DataNode 同时向两个 NN 发心跳与块信息', 'ZooKeeper 确保任何时刻仅 1 个 Active（防脑裂/两个管家）'], rightTitle: 'HDFS 联邦（解决扩展/性能/隔离）', rightItems: ['多个独立 NameNode，各自管理命名空间与块池 (Block Pool)', '所有 NN 共享底层全部 DataNode 存储资源', '通过客户端挂载表（Mount-Table）统一访问', '注意：联邦本身不解决单点故障，需为各 NN 配热备！'], notes: '高频判断题：“HDFS 联邦解决了 NameNode 单点故障问题” —— 错！' },
+      { title: '8.3 YARN 三大组件与“一个集群多个框架”', tag: '★ 必考 · 图8-6 / 表8-3', keyHighlight: true, type: 'triad', items: [{ title: 'ResourceManager', role: '全局资源管理', desc: '含资源调度器（分配 Container）与应用程序管理器（启动监控 AM）。', color: 'sky' }, { title: 'ApplicationMaster', role: '每作业一个 · 分布式', desc: '向 RM 申请资源并二次分配，负责单作业内部任务调度、监控与容错。', color: 'violet' }, { title: 'NodeManager', role: '单节点代理', desc: '管理本节点 Container（CPU/内存/磁盘）生命周期，向 RM 发心跳。', color: 'teal' }], notes: 'YARN 以动态 Container 代替 MR 1.0 的静态 Map/Reduce Slot（槽），消除资源闲置。' },
+      { title: '8.4 生态新组件：Pig、Tez 与 Kafka', tag: '★ 重点 · 表8-2', keyHighlight: true, type: 'table', headers: ['组件', '核心定位', '解决的问题 / 特点'], rows: [['Pig', '类 SQL 数据流脚本（Pig Latin）', '解决抽象层次低，适合 ETL 加工（Yahoo 90%+ MR 作业）'], ['Tez', '支持 DAG（有向无环图）计算框架', '拆分组合 Map/Reduce 减少写 HDFS，Hive+Tez 提速约百倍'], ['Kafka', '高吞吐量分布式发布/订阅消息系统', '充当统一“数据交换枢纽”，兼顾低延迟实时与高吞吐离线']], footer: '注意区分：Impala/Dremel/Drill 抛弃 MR 自研分布式查询引擎；而 Tez 仍基于 YARN 优化 DAG 作业依赖。', notes: '全书 1–8 章到此贯通！' }
+    ]
+  }
+];
+const EXTRA_SLIDES = {"1": [{"title": "1.6 四种典型大数据计算模式", "tag": "计算模式 · 必考", "keyHighlight": true, "type": "cards4", "cards": [{"icon": "layers", "title": "批处理计算 (Batch)", "desc": "针对大规模静态数据进行离线批量处理，追求高吞吐。代表：MapReduce、Spark。", "color": "blue"}, {"icon": "activity", "title": "流计算 (Stream)", "desc": "针对高速实时数据流进行低延迟连续处理。代表：Flink、Storm、S4、Spark Streaming。", "color": "indigo"}, {"icon": "share-2", "title": "图计算 (Graph)", "desc": "面向社交网络、网页链接等图结构数据进行迭代计算。代表：Pregel、GraphX、Giraph、PowerGraph。", "color": "teal"}, {"icon": "search", "title": "查询分析计算 (Query)", "desc": "面向海量存储数据支持低延迟交互式 SQL 查询。代表：Dremel、Hive、Cassandra、Impala。", "color": "amber"}], "notes": "重点掌握 4 种计算模式对应的典型代表框架（填空/选择高频）。"}, {"title": "1.7 云计算三种服务模式与物联网四层架构", "tag": "支撑技术", "type": "split", "leftTitle": "云计算服务模式", "leftItems": ["IaaS（基础设施即服务）：提供虚拟机、存储、网络等底层计算资源。", "PaaS（平台即服务）：提供开发、测试、部署与运行环境（如应用托管平台）。", "SaaS（软件即服务）：直接通过浏览器向用户交付完整软件应用（如云数据库）。", "关系：IaaS 是底层底座，PaaS 承上启下，SaaS 面向终端用户。"], "rightTitle": "物联网四层体系架构", "rightItems": ["感知层：RFID 标签、二维码、传感器、摄像头等采集物理世界数据。", "网络层：移动通信网、互联网、Wi-Fi 等完成数据安全传输。", "处理层：依托云计算与大数据平台进行存储、清洗与分析决策。", "应用层：智能交通、智慧医疗、智能家居等行业垂直应用。"], "notes": "云计算为大数据提供弹性算力与存储，物联网是大数据的重要源头。"}, {"title": "1.8 第1章 核心英文缩写与复习要点", "tag": "缩写与速记", "type": "table", "headers": ["缩写", "英文全称", "中文对照", "核心要点"], "rows": [["PC", "Personal Computer", "个人计算机", "第1次信息化浪潮（1980年前后）"], ["UGC", "User Generated Content", "用户生成内容", "数据产生第2阶段（主动产生）"], ["IaaS / PaaS / SaaS", "Infrastructure / Platform / Software as a Service", "基础/平台/软件即服务", "云计算三大服务分层"], ["IoT", "Internet of Things", "物联网", "感知/网络/处理/应用四层"], ["IOPS", "Input/Output Operations Per Second", "每秒读写次数", "衡量磁盘随机读写性能"]], "footer": "本章 5V 核心特征：Volume（数据量大）、Variety（类型繁多）、Velocity（处理速度快）、Value（价值密度低）、Veracity（真实性）。", "notes": "结合“知识清单与导图”页的思维导图与英文缩写表系统复习第1章。"}], "2": [{"title": "2.6 Hadoop 1.0 / 2.0 / 3.0 版本演进", "tag": "架构演进 · 重点", "keyHighlight": true, "type": "triad", "items": [{"role": "早期版本", "title": "Hadoop 1.0", "desc": "由 HDFS 与 MapReduce 两部分构成。JobTracker 同时负责资源管理与作业调度，存在单点故障与扩展性瓶颈。", "color": "sky"}, {"role": "里程碑版本", "title": "Hadoop 2.0", "desc": "要求 JDK 1.7+，核心变革是引入 YARN 资源管理框架，实现计算框架与资源调度解耦，支持 Spark、Tez 等多种框架。", "color": "blue"}, {"role": "现代版本", "title": "Hadoop 3.0 (3.1.3)", "desc": "要求 JDK 1.8+，引入纠删码（Erasure Coding）降低存储开销，支持多 NameNode 联邦与更完善的高可用机制。", "color": "teal"}], "notes": "考试常问：YARN 是在哪个版本引入的（2.0）；Hadoop 3.1.3 最低需要哪个 JDK（1.8）。"}, {"title": "2.7 伪分布式安装核心配置文件速查", "tag": "实验配置 · 命令", "type": "code", "intro": "伪分布式模式下，单台节点同时扮演 NameNode、SecondaryNameNode 与 DataNode 角色，需修改以下两个核心 XML 文件：", "codeTitle": "core-site.xml & hdfs-site.xml & 启动验证命令", "code": "<!-- etc/hadoop/core-site.xml -->\n<property>\n  <name>fs.defaultFS</name>\n  <value>hdfs://localhost:9000</value>\n</property>\n\n<!-- etc/hadoop/hdfs-site.xml -->\n<property>\n  <name>dfs.replication</name>\n  <value>1</value>\n</property>\n\n# 首次格式化 NameNode 并启动 HDFS\n./bin/hdfs namenode -format\n./sbin/start-dfs.sh\n\n# 验证进程 (应看到 NameNode / DataNode / SecondaryNameNode)\njps\n# Web 管理界面: http://localhost:9870", "footer": "注意：hdfs namenode -format 仅在首次部署时执行，重复格式化会导致 clusterID 不一致，DataNode 无法启动。", "notes": "动手实验时务必先配置 SSH 免密登录和 JAVA_HOME。"}, {"title": "2.8 第2章 生态系统组件职责与缩写对照", "tag": "缩写与速记", "type": "table", "headers": ["组件 / 缩写", "定位", "典型作用"], "rows": [["HDFS", "分布式文件系统", "提供高容错、高吞吐的海量文件存储"], ["HBase", "分布式列族数据库", "支持海量结构化/半结构化数据的实时随机读写"], ["Hive", "数据仓库工具", "将类 SQL 语句（HiveQL）翻译为 MapReduce/Tez 任务"], ["ZooKeeper", "分布式协调服务", "提供命名、配置管理、分布式锁与集群选举"], ["Flume / Sqoop", "数据采集与迁移", "Flume 采集日志流；Sqoop 在 RDBMS 与 HDFS 间互导"], ["Ambari", "集群运维管理", "提供 Web 界面完成部署、监控与告警"]], "footer": "记忆口诀：存（HDFS/HBase）、算（MR/YARN）、查（Hive/Pig）、协（ZooKeeper）、导（Flume/Sqoop）、管（Ambari）。", "notes": "掌握 Hadoop 生态中每个组件“是做什么的”，是选择题高频考点。"}], "3": [{"title": "3.6 HDFS 元数据与内存估算", "tag": "核心机制 · 必考", "keyHighlight": true, "type": "split", "leftTitle": "NameNode 内存中的元数据", "leftItems": ["命名空间镜像 FsImage：保存某一时刻文件系统目录树和文件属性的快照。", "操作日志 EditLog：记录每一次创建、删除、重命名等修改操作，保证持久化。", "块位置映射（BlockMap）：运行时由各 DataNode 周期性上报，不写入 FsImage。", "内存开销：平均每个文件、目录或数据块约占用 150 字节 NameNode 内存。"], "rightTitle": "为什么 HDFS 不适合海量小文件？", "rightItems": ["1000 万个小文件（各 1 块）≈ 2 × 10⁷ × 150B ≈ 3GB NameNode 内存。", "海量小文件会迅速耗尽 NameNode 宝贵的内存资源，限制集群文件总数上限。", "寻址与 RPC 请求激增，大幅降低顺序读写吞吐效率。", "解决思路：使用 HAR 归档、SequenceFile 合并或上层用 HBase/CombineFileInputFormat。"], "notes": "150 字节/对象是一个非常经典的估算常数。"}, {"title": "3.7 HDFS 常用 Shell 命令速查", "tag": "实验技能 · 命令", "type": "code", "intro": "HDFS 提供类 Linux 的命令行工具，常用前缀为 hdfs dfs（等价于较老的 hadoop fs）：", "codeTitle": "常用 HDFS 文件操作命令", "code": "# 创建目录并查看列表\nhdfs dfs -mkdir -p /user/hadoop/input\nhdfs dfs -ls /user/hadoop/input\n\n# 上传本地文件到 HDFS / 下载到本地\nhdfs dfs -put ./local.txt /user/hadoop/input/\nhdfs dfs -get /user/hadoop/input/local.txt ./copy.txt\n\n# 查看文件内容 / 统计大小 / 删除\nhdfs dfs -cat /user/hadoop/input/local.txt\nhdfs dfs -du -h /user/hadoop/input\nhdfs dfs -rm -r /user/hadoop/output\n\n# 安全模式检查\nhdfs dfsadmin -safemode get", "footer": "安全模式（SafeMode）下 HDFS 仅提供只读视图，不接受客户端的写、删、改请求。", "notes": "区分 -put（上传）、-get（下载）、-cat（查看）以及 -rm -r（递归删除）。"}, {"title": "3.8 第3章 核心英文缩写与容错汇总", "tag": "缩写与速记", "type": "table", "headers": ["缩写 / 术语", "全称", "核心作用 / 数值"], "rows": [["HDFS", "Hadoop Distributed File System", "默认块 64MB（新版本 128MB），默认 3 副本"], ["NN / DN", "NameNode / DataNode", "NN 存元数据（单主），DN 存实际数据块"], ["SNN", "SecondaryNameNode", "定期合并 FsImage 与 EditLog（检查点，非热备）"], ["RPC", "Remote Procedure Call", "客户端与 NameNode 间远程过程调用"], ["CRC / MD5", "校验和算法", "数据块传输与存储期间检测损坏"], ["ACK", "Acknowledgement", "写数据流水线反向逐级确认数据包"]], "footer": "牢记：客户端读写实际文件数据流时，数据直接走 DataNode，绝不经过 NameNode。", "notes": "3 副本机架感知策略：第1本地/空闲、第2异机架、第3与第1同机架不同节点。"}], "4": [{"title": "4.6 HBase 行式存储(NSM) vs 列式存储(DSM)", "tag": "存储原理 · 对比", "type": "split", "leftTitle": "行式存储（NSM，如传统 MySQL）", "leftItems": ["同一行记录的各列数据在磁盘上连续存放。", "适合 OLTP 事务场景：频繁按主键查询或更新整行记录。", "缺点：分析查询只读少数几列时，仍需读取整行大量无关字节，I/O 浪费高。", "压缩率相对较低，因为同一物理块混杂了不同数据类型。"], "rightTitle": "列式存储（DSM，如 HBase）", "rightItems": ["同一列族的数据在磁盘上连续存放。", "适合 OLAP / 大数据稀疏表：只读取需要的列族，大幅减少磁盘 I/O。", "同列数据类型一致、重复度高，可获得极高的压缩比。", "天然支持空值不占存储空间，适合大规模稀疏数据集。"], "notes": "HBase 属于按列族组织的稀疏、分布式、持久化多维有序映射表。"}, {"title": "4.7 HBase Shell 常用操作命令", "tag": "实验技能 · 命令", "type": "code", "intro": "HBase 表的物理操作需先通过 hbase shell 进入交互环境；删除表前必须先 disable：", "codeTitle": "HBase 表创建、读写与删除命令", "code": "# 进入 HBase Shell\nhbase shell\n\n# 创建表 'student'，包含两个列族 'info' 和 'score'\ncreate 'student', 'info', 'score'\n\n# 插入 / 更新单元格 (行键 '001')\nput 'student', '001', 'info:name', 'ZhangSan'\nput 'student', '001', 'score:math', '92'\n\n# 查询单行与全表扫描\nget 'student', '001'\nscan 'student'\n\n# 删除表：必须先 disable 再 drop！\ndisable 'student'\ndrop 'student'", "footer": "默认配置下 hbase.rootdir 位于 /tmp/hbase-${user.name}，实际部署必须改至 HDFS 持久化目录以防重启丢失。", "notes": "HBase 中所有数据更新本质都是追加写入带更大时间戳的新版本单元格。"}, {"title": "4.8 第4章 BigTable 映射与核心术语表", "tag": "缩写与速记", "type": "table", "headers": ["Google 原型", "Hadoop/HBase 对应", "核心职责"], "rows": [["GFS", "HDFS", "底层高容错分布式文件存储"], ["MapReduce", "Hadoop MapReduce", "大规模离线批量计算"], ["Chubby", "ZooKeeper", "高可用协调服务，存储 -ROOT- 位置"], ["SSTable", "StoreFile (HFile)", "不可变有序键值持久化存储文件"], ["MemTable", "MemStore", "内存写缓冲，达阈值后 flushcache() 刷盘"], ["Commit Log", "HLog (WAL)", "预写日志，每台 RegionServer 共享 1 个 HLog"]], "footer": "三层寻址容量：每个 Region 128MB、每行 1KB，即 2¹⁷ × 2¹⁷ = 2³⁴ 个用户 Region。", "notes": "熟记 HBase 与 Google BigTable 三驾马车的对应关系（选择/简答必考）。"}], "5": [{"title": "5.6 CAP 定理与典型数据库选型对照", "tag": "理论核心 · 必考", "keyHighlight": true, "type": "table", "headers": ["CAP 组合", "牺牲特性", "代表数据库 / 系统", "适用场景"], "rows": [["CA", "分区容忍性 (P)", "MySQL、SQL Server、PostgreSQL", "单机或局域网强一致性事务系统"], ["CP", "可用性 (A)", "HBase、MongoDB、Neo4j、Redis、BigTable", "对数据一致性要求极高的分布式存储"], ["AP", "强一致性 (C)", "Cassandra、Dynamo、CouchDB、Riak", "高并发、允许短暂最终一致的互联网业务"]], "footer": "分布式网络环境下分区（P）客观存在，因此实际系统通常在 C（一致性）和 A（可用性）之间做权衡。", "notes": "CAP 由 Eric Brewer 于 2000 年提出；BASE 是对 AP/最终一致性实践的总结。"}, {"title": "5.7 五种最终一致性变体速记", "tag": "一致性模型", "type": "steps", "steps": [{"num": "1", "title": "因果一致性", "desc": "如果进程 A 通知进程 B 已更新某数据项，则 B 后续访问必能看到最新值。"}, {"num": "2", "title": "读己之所写一致性", "desc": "进程 A 更新数据后，自己后续总能读到更新后的值（自身因果特例）。"}, {"num": "3", "title": "会话一致性", "desc": "在单个用户会话周期内保证读己之所写，提升交互体验。"}, {"num": "4", "title": "单调读一致性", "desc": "如果进程已读到数据的某个值，后续读取绝不会看到比它更旧的值。"}, {"num": "5", "title": "单调写一致性", "desc": "系统保证来自同一进程的多个写操作严格按发出顺序执行。"}], "notes": "BASE = Basically Available（基本可用）、Soft-state（软状态）、Eventual consistency（最终一致性）。"}, {"title": "5.8 第5章 关系型 / NoSQL / NewSQL 对比", "tag": "缩写与速记", "type": "table", "headers": ["类型", "核心特征", "事务/一致性", "典型代表"], "rows": [["RDBMS（关系型）", "二维表、Schema 严格、SQL", "ACID 强事务", "MySQL、Oracle、PostgreSQL"], ["NoSQL（键值/列/文档/图）", "无固定模式、易水平扩展", "BASE / 最终一致", "Redis、HBase、MongoDB、Neo4j"], ["NewSQL（新一代）", "兼具 SQL 与分布式扩展", "全球强一致事务", "Google Spanner（TrueTime）、VoltDB"]], "footer": "Google Spanner 通过 GPS + 原子钟构建 TrueTime API，将全球时钟不确定度控制在 10ms 以内。", "notes": "结合 ACID（Codd/Jim Gray）与 CAP/BASE 理解数据库演进脉络。"}], "6": [{"title": "6.6 云数据库安全四大防护机制", "tag": "安全机制 · 重点", "keyHighlight": true, "type": "cards4", "cards": [{"icon": "lock", "title": "SSL 加密传输", "desc": "客户端与云数据库之间建立 SSL 安全通道，防止敏感业务数据在网络传输中被窃听。", "color": "blue"}, {"icon": "shield", "title": "IP 白名单控制", "desc": "严格限制允许访问数据库实例的源 IP 地址段，拦截未授权公网连接。", "color": "teal"}, {"icon": "file-text", "title": "操作日志审计", "desc": "记录全部 SQL 执行、账号变更与运维操作，支持事后追踪与安全合规审查。", "color": "indigo"}, {"icon": "filter", "title": "高危 SQL 拦截", "desc": "自动识别并拦截 select * 等高开销或高危 SQL 语句，防止拖垮数据库实例。", "color": "amber"}], "notes": "云数据库属于云计算 SaaS 层服务，并不定义专属的全新数据模型。"}, {"title": "6.7 阿里 UMP 系统核心组件协作", "tag": "经典架构 · 必考", "type": "steps", "steps": [{"num": "1", "title": "LVS 负载均衡", "desc": "作为统一流量入口，将客户端请求分发到后端 Proxy 集群。"}, {"num": "2", "title": "Proxy 访问代理", "desc": "屏蔽底层分库分表细节，提供透明读写分离与 300ms 主库强读保护。"}, {"num": "3", "title": "Controller 管控", "desc": "负责元数据管理、实例生命周期调度与自动化容灾切换。"}, {"num": "4", "title": "Agent 本地代理", "desc": "部署在每台宿主机上，负责拉起 MySQL 实例、监控与执行 Cgroup 隔离。"}, {"num": "5", "title": "ZooKeeper 协调", "desc": "承担全局配置中心、分布式锁选主及监控 MySQL 节点健康状态三大职责。"}, {"num": "6", "title": "愚公系统迁移", "desc": "支持不停服的在线增量数据迁移与动态扩缩容。"}], "notes": "高频考点：写后 300ms 内强制走主库读取；同一物理机多实例用 Cgroup 隔离，同一实例多用户用 Proxy 限 QPS。"}, {"title": "6.8 第6章 国内外代表云数据库与缩写", "tag": "缩写与速记", "type": "table", "headers": ["厂商 / 系统", "产品 / 架构", "关键技术亮点"], "rows": [["Amazon", "SimpleDB / DynamoDB / RDS", "DynamoDB 采用 md5_key 分区 + SSD 高性能存储"], ["Google", "Cloud SQL", "基于 MySQL 协议的全托管关系型云数据库"], ["Microsoft", "SQL Azure", "依托 3–5 台副本虚拟机与 Fabric 管理层保障高可用"], ["腾讯", "Tencent Cloud DB", "可用性 99.99%、可靠性 >99.999%，每元 QPS 从 24 升至 83"], ["阿里", "UMP", "基于 Erlang、Mnesia、RabbitMQ 与 ZooKeeper 构建"]], "footer": "资源隔离双层级：物理机级（Cgroup 隔离多实例）+ 实例级（Proxy 限 QPS 隔离多用户）。", "notes": "牢记每元 QPS 提升比例（24→83，约 346%）与 300ms 主库强读定时器。"}], "7": [{"title": "7.6 Combiner 使用条件与典型反例", "tag": "高频易错 · 必考", "keyHighlight": true, "type": "split", "leftTitle": "可以使用 Combiner 的运算（满足结合律）", "leftItems": ["求和（SUM）：Sum(a,b,c,d) = Sum(Sum(a,b), Sum(c,d))。", "计数（COUNT）：WordCount 词频统计是典型成功案例。", "最大值（MAX）：局部最大值再取全局最大结果一致。", "最小值（MIN）：局部最小值再取全局最小结果一致。"], "rightTitle": "不能直接使用的运算（不满足结合律）", "rightItems": ["求平均值（AVG）：avg(avg(2,4), avg(6)) = avg(3,6) = 4.5 ≠ (2+4+6)/3 = 4！", "中位数（MEDIAN）：局部中位数无法推出全局中位数。", "去重计数（DISTINCT）：需改用特定结构或仅在 Reduce 阶段统计。", "正确求均值方法：Combiner 输出 ⟨sum, count⟩ 二元组，在 Reduce 端总和除以总计数。"], "notes": "Combiner 属于“本地 mini-Reduce”，能显著减少网络传输量，但 Hadoop 不保证它一定执行。"}, {"title": "7.7 WordCount 核心代码结构解析", "tag": "编程模型 · 代码", "type": "code", "intro": "WordCount 是 MapReduce 的“Hello World”，核心包含 TokenizerMapper 与 IntSumReducer 两个静态类：", "codeTitle": "WordCount.java 核心逻辑片段", "code": "public static class TokenizerMapper\n    extends Mapper<Object, Text, Text, IntWritable> {\n  private final static IntWritable one = new IntWritable(1);\n  private Text word = new Text();\n  public void map(Object key, Text value, Context ctx)\n      throws IOException, InterruptedException {\n    StringTokenizer itr = new StringTokenizer(value.toString());\n    while (itr.hasMoreTokens()) {\n      word.set(itr.nextToken());\n      ctx.write(word, one);   // 输出 <单词, 1>\n    }\n  }\n}\n\npublic static class IntSumReducer\n    extends Reducer<Text, IntWritable, Text, IntWritable> {\n  public void reduce(Text key, Iterable<IntWritable> values, Context ctx)\n      throws IOException, InterruptedException {\n    int sum = 0;\n    for (IntWritable val : values) sum += val.get();\n    ctx.write(key, new IntWritable(sum)); // 输出 <单词, 总次数>\n  }\n}", "footer": "输入分片 InputSplit 是逻辑概念而非物理切片；Map 输出 ⟨k2,v2⟩ 经 Shuffle 后按 key 分组送给 Reduce。", "notes": "理解 Map 端与 Reduce 端的数据类型签名：⟨k1,v1⟩ → List(⟨k2,v2⟩) → ⟨k3,v3⟩。"}, {"title": "7.8 第7章 Shuffle 关键参数与数值速查", "tag": "缩写与速记", "type": "table", "headers": ["参数 / 数值", "默认取值", "所属阶段与作用"], "rows": [["环形缓冲区大小", "100 MB", "Map 端收集 kv 输出，满 80%（80MB）触发溢写"], ["溢写阈值", "0.8（80%）", "达阈值启动后台溢写线程，不阻塞 Map 继续写入"], ["min.num.spills.for.combine", "3", "归并时溢写文件数 ≥3 才会触发 Combiner"], ["io.sort.factor", "10", "Reduce 端每次归并最多合并 10 个文件"], ["50 个溢写文件示例", "5 轮 → 5 个", "每轮取 10 个归并，共归并 5 轮得到最终 5 个待输文件"], ["分区公式", "hash(key) mod R", "决定每条记录发往哪个 Reduce 任务（R 为总数）"]], "footer": "核心理念：“计算向数据靠拢”（移动计算比移动数据代价低得多），避免海量网络 I/O 搬运。", "notes": "本章 Shuffle 的 4 个 Map 步骤 + 3 个 Reduce 步骤及 50→5 归并计算是重中之重。"}], "8": [{"title": "8.6 HDFS 高可用(HA) vs 联邦(Federation)", "tag": "架构对比 · 必考", "keyHighlight": true, "type": "table", "headers": ["对比维度", "HDFS HA（高可用）", "HDFS Federation（联邦）"], "rows": [["核心解决痛点", "单一 NameNode 的单点故障（SPOF）", "单机内存瓶颈、吞吐受限与多租户隔离差"], ["NameNode 拓扑", "Active + Standby 主备双节点", "多个相互独立的 Active NameNode"], ["共享状态方式", "NFS / QJM（推荐）+ ZooKeeper", "共享 DataNode 集群（各自独立 Block Pool）"], ["客户端访问方式", "故障自动切换透明路由", "通过 Client-Side Mount-Table 挂载表映射"], ["是否解决单点故障", "是（Active 宕机 Standby 秒级接管）", "否（各 NN 仍可单独搭配 HA 解决）"]], "footer": "ZooKeeper 在 HDFS HA 中的关键价值是防止“脑裂”（两个 NameNode 同时认为自己是 Active，即“两个管家”）。", "notes": "现实生产环境通常将 Federation 与 HA 组合部署，既可扩展又高可用。"}, {"title": "8.7 MapReduce 1.0 vs YARN 资源调度对比", "tag": "核心变革 · 必考", "type": "split", "leftTitle": "MapReduce 1.0 的三大局限", "leftItems": ["扩展性差：单个 JobTracker 节点上限约 4000 台主机，并发作业受限。", "可靠性低：JobTracker 存在单点故障，一旦宕机全集群作业中断。", "资源利用率低：采用静态 Map Slot 与 Reduce Slot，任务槽位无法互相借用。", "难以支持非 MR 计算框架（如实时流计算、图计算等）。"], "rightTitle": "YARN“放权”后的核心优势", "rightItems": ["ResourceManager（RM）仅负责全局资源调度与生命周期启动。", "ApplicationMaster（AM）按作业独立启动，承担单个作业的任务调度与容错。", "NodeManager（NM）管理本机内存/CPU，以动态 Container 封装资源（无固定 Slot）。", "实现“一个集群、多个框架”共存（MR、Spark、Flink、Tez 共享集群资源）。"], "notes": "YARN 核心思想可用一句话概括：把原 JobTracker 的“监控与作业调度”放权给每个 AM。"}, {"title": "8.8 第8章 新生态工具与缩写速查", "tag": "缩写与速记", "type": "table", "headers": ["工具 / 缩写", "英文全称 / 来源", "核心定位与代表数据"], "rows": [["HA / SPOF", "High Availability / Single Point of Failure", "主备消除单点故障；QJM + ZK 防脑裂"], ["RM / AM / NM", "ResourceManager / ApplicationMaster / NodeManager", "YARN 三大核心组件 + 动态 Container"], ["Pig", "Apache Pig (Pig Latin)", "简化 MR 编程；Yahoo 90%+、Twitter 80%+ MR 作业使用"], ["Tez", "Apache Tez", "基于 DAG（有向无环图）引擎，使 Hive 查询提速约 100 倍"], ["Kafka", "Apache Kafka (LinkedIn)", "高吞吐分布式消息队列与数据交换枢纽"]], "footer": "一个 50GB 元数据的单 NameNode 冷启动耗时需 30 分钟至 2 小时，这是引入 HDFS Federation 的直接动因之一。", "notes": "全 8 章完结！建议回到“随堂测验习题”做全章综合自测，并用“知识清单与导图”查漏补缺。"}]};
+CHAPTERS.forEach(c => { if (EXTRA_SLIDES[c.id]) c.slides = c.slides.concat(EXTRA_SLIDES[c.id]); });
+
+const QUIZ_BANK = [{"ch": 1, "t": "mc", "q": "根据教材，第一次信息化浪潮大约发生在何时，标志是什么？", "opts": ["1980年前后，个人计算机(PC)", "1995年前后，互联网", "2010年前后，大数据", "2000年前后，移动通信"], "ans": 0, "exp": "表1-1：第一次(1980年前后/PC/信息处理)，第二次(1995年前后/互联网/信息传输)，第三次(2010年前后/大数据、云计算和物联网/信息爆炸)。"}, {"ch": 1, "t": "mc", "q": "第三次信息化浪潮主要解决的核心问题是？", "opts": ["信息处理", "信息传输", "信息爆炸", "信息加密"], "ans": 2, "exp": "表1-1：第一次解决信息处理，第二次解决信息传输，第三次解决信息爆炸。"}, {"ch": 1, "t": "mc", "q": "IBM 前首席执行官郭士纳提出 IT 领域每隔多少年会迎来一次重大变革？", "opts": ["5年", "10年", "15年", "30年"], "ans": 2, "exp": "教材1.1.1：IT领域每隔15年就会迎来一次重大变革。"}, {"ch": 1, "t": "mc", "q": "人类社会数据产生方式经历的三个阶段依次是？", "opts": ["感知式→运营式→UGC", "运营式系统→用户原创内容→感知式系统", "UGC→感知式→运营式", "数据库→物联网→互联网"], "ans": 1, "exp": "教材1.1.3：运营式系统阶段(被动)→用户原创内容阶段(主动)→感知式系统阶段(自动)。"}, {"ch": 1, "t": "mc", "q": "大数据的“5V”特征中，课堂补充的第5个V（Veracity）指什么？", "opts": ["可视化", "真实性", "虚拟性", "易变性"], "ans": 1, "exp": "教材原版为4V（Volume/Variety/Velocity/Value），课堂与行业扩展补充第5个V：Veracity（真实性）。"}, {"ch": 1, "t": "mc", "q": "“监控视频通常只有发生意外那几秒有用”体现了大数据的哪一特征？", "opts": ["Volume", "Variety", "Velocity", "Value（价值密度低）"], "ans": 3, "exp": "教材1.2.4：海量数据中真正有价值的信息高度分散，价值密度低。"}, {"ch": 1, "t": "mc", "q": "根据“大数据摩尔定律”，人类社会产生的数据量大约多久翻一倍？", "opts": ["每半年", "每一年", "每两年", "每五年"], "ans": 2, "exp": "教材1.2.1：IDC估测数据量以每年50%增长，约每两年增加一倍。"}, {"ch": 1, "t": "mc", "q": "数据存储单位换算中，1 PB 等于多少 TB？", "opts": ["1000 TB", "1024 TB", "512 TB", "2048 TB"], "ans": 1, "exp": "表1-3：数据存储单位按1024进位，1 PB = 1024 TB。"}, {"ch": 1, "t": "mc", "q": "大数据中，结构化数据与非结构化数据大致占比为？", "opts": ["90% vs 10%", "50% vs 50%", "10% vs 90%", "30% vs 70%"], "ans": 2, "exp": "教材1.2.2：结构化数据仅占约10%，非结构化数据占约90%。"}, {"ch": 1, "t": "mc", "q": "图灵奖得主吉姆·格雷总结的科学研究第4种范式是？", "opts": ["实验科学", "理论科学", "计算科学", "数据密集型科学"], "ans": 3, "exp": "教材1.3.1：实验科学→理论科学→计算科学→数据密集型科学。"}, {"ch": 1, "t": "mc", "q": "下列哪项属于维克托·迈尔·舍恩伯格提出的大数据思维三大转变？", "opts": ["抽样而非全样", "精确而非效率", "相关而非因果", "因果而非相关"], "ans": 2, "exp": "教材1.3.2：全样而非抽样、效率而非精确、相关而非因果。"}, {"ch": 1, "t": "mc", "q": "以下哪种计算模式专门用于处理大规模图结构数据？", "opts": ["MapReduce", "Flink", "Pregel / GraphX", "Hive"], "ans": 2, "exp": "表1-6：图计算代表产品有Pregel、GraphX、Giraph、PowerGraph。"}, {"ch": 1, "t": "mc", "q": "在大数据计算模式中，Storm、Flink、Spark Streaming 属于？", "opts": ["批处理计算", "流计算", "图计算", "查询分析计算"], "ans": 1, "exp": "表1-6：流计算用于实时流数据的秒级响应处理。"}, {"ch": 1, "t": "mc", "q": "云计算的三种典型服务模式是？", "opts": ["IaaS、PaaS、SaaS", "TCP、UDP、IP", "HDFS、YARN、MR", "XML、JSON、BSON"], "ans": 0, "exp": "教材1.8.1：基础设施即服务IaaS、平台即服务PaaS、软件即服务SaaS。"}, {"ch": 1, "t": "mc", "q": "在物联网四层技术架构中，二维码、RFID标签和传感器位于？", "opts": ["感知层", "网络层", "处理层", "应用层"], "ans": 0, "exp": "表1-8：感知层相当于神经末梢，负责采集物理世界信息。"}, {"ch": 1, "t": "mc", "q": "以下哪项是云计算中相比传统VMware更轻量级的容器虚拟化技术？", "opts": ["Hyper-V", "VirtualBox", "Docker", "QEMU"], "ans": 2, "exp": "教材1.8.1：Docker具有启动快、资源利用率高、性能开销小等优点。"}, {"ch": 1, "t": "tf", "q": "教材第1章《大数据概述》中，传统定义的大数据4V加上课堂补充的Veracity（真实性）共称为5V。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。4V为Volume、Variety、Velocity、Value，补充Veracity即5V。"}, {"ch": 1, "t": "tf", "q": "在运营式系统阶段，数据的产生方式是自动的，不需要业务发生就能连续生成。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。运营式系统阶段数据产生是【被动】的，只有实际业务发生才产生记录；感知式系统阶段才是自动的。"}, {"ch": 1, "t": "tf", "q": "大数据摩尔定律是指全球数据量每隔18个月翻一番。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。CPU性能摩尔定律约18个月翻倍；大数据摩尔定律约为每两年翻一倍。"}, {"ch": 1, "t": "tf", "q": "计算科学（第3范式）与数据密集型科学（第4范式）的本质区别在于前者先提出假设再验证，后者先有海量数据再发现理论。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材1.3.1明确指出第3与第4范式的本质区别。"}, {"ch": 1, "t": "tf", "q": "淘宝推荐“购买汽车防盗锁的人也购买了汽车坐垫”体现了因果关系而非相关关系。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。它只告诉你二者同时购买存在【相关性】，并没有解释为什么。"}, {"ch": 1, "t": "tf", "q": "大数据技术中，采集到的原始数据通常可以直接用于数据分析挖掘，无需预处理。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。原始数据常存在缺失、语义模糊等噪声问题，必须先进行数据预处理。"}, {"ch": 1, "t": "tf", "q": "MapReduce 是批处理计算模式的代表，它不适合直接用于低延迟实时流计算。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。表1-6指出批处理面向大规模离线批处理，流计算应选Flink/Storm等。"}, {"ch": 1, "t": "tf", "q": "混合云结合了公有云和私有云的特点，企业可将敏感数据放私有云，弹性算力借用公有云。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材1.8.1描述了混合云的优势。"}, {"ch": 1, "t": "tf", "q": "物联网中，4G/5G 移动通信网络和卫星通信网络属于感知层。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。它们属于【网络层】，负责信息传输。"}, {"ch": 1, "t": "tf", "q": "大数据、云计算与物联网是相互替代关系，未来只会保留大数据技术。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。三者相辅相成、彼此融合：物联网提供数据，云计算提供算力与存储，大数据挖掘价值。"}, {"ch": 2, "t": "mc", "q": "Hadoop 是由哪一个基金会旗下的开源分布式计算平台？", "opts": ["Linux基金会", "Apache软件基金会", "IEEE", "W3C"], "ans": 1, "exp": "教材2.1.1：Hadoop是Apache软件基金会旗下的开源分布式计算平台。"}, {"ch": 2, "t": "mc", "q": "Hadoop 最初源自于 Doug Cutting 开发的哪一个搜索引擎项目？", "opts": ["Apache Nutch", "Elasticsearch", "Solr", "Baidu"], "ans": 0, "exp": "教材2.1.2：Hadoop源自2002年的Apache Nutch项目。"}, {"ch": 2, "t": "mc", "q": "Hadoop 的两大核心组件是？", "opts": ["HDFS 和 Hive", "HDFS 和 MapReduce", "HBase 和 ZooKeeper", "Pig 和 Sqoop"], "ans": 1, "exp": "教材2.1.1：Hadoop核心是分布式文件系统HDFS和分布式计算框架MapReduce。"}, {"ch": 2, "t": "mc", "q": "2009年5月，Hadoop 将 1TB 数据排序的时间缩短到了多少秒？", "opts": ["209秒", "120秒", "62秒", "10秒"], "ans": 2, "exp": "教材2.1.2：2008年4月为209秒，2009年5月缩短至62秒。"}, {"ch": 2, "t": "mc", "q": "Hadoop 官方真正支持的操作系统是？", "opts": ["Windows", "macOS", "Linux", "DOS"], "ans": 2, "exp": "教材2.3：Hadoop官方真正支持的操作系统只有Linux。"}, {"ch": 2, "t": "mc", "q": "Hadoop 2.0 相比 1.0 最核心的新增资源调度框架是？", "opts": ["Spark", "YARN", "Flume", "Ambari"], "ans": 1, "exp": "教材2.1.5：第二代Hadoop包含HDFS Federation和YARN。"}, {"ch": 2, "t": "mc", "q": "Hadoop 3.0（如教材 3.1.3）要求的最低 JDK 版本是？", "opts": ["JDK 1.6", "JDK 1.7", "JDK 1.8", "JDK 11"], "ans": 2, "exp": "教材2.1.5：Hadoop 3.0最低依赖从JDK 1.7变成JDK 1.8。"}, {"ch": 2, "t": "mc", "q": "Hadoop 生态中，用于将 MySQL 等关系库数据与 Hadoop 互导的组件是？", "opts": ["Flume", "Sqoop", "Mahout", "ZooKeeper"], "ans": 1, "exp": "教材2.2.9：Sqoop即SQL-to-Hadoop。"}, {"ch": 2, "t": "mc", "q": "Hadoop 生态中，Cloudera 提供的分布式海量日志采集传输系统是？", "opts": ["Flume", "Hive", "Pig", "HBase"], "ans": 0, "exp": "教材2.2.8：Flume用于高可用、高可靠的海量日志采集聚合传输。"}, {"ch": 2, "t": "mc", "q": "Hadoop 生态中，针对谷歌 Chubby 开源实现的分布式协同服务是？", "opts": ["Ambari", "ZooKeeper", "Hive", "MapReduce"], "ans": 1, "exp": "教材2.2.7：ZooKeeper是Chubby的开源实现。"}, {"ch": 2, "t": "mc", "q": "基于 Web 的 Hadoop 集群安装、部署、配置和管理工具是？", "opts": ["Mahout", "Ambari", "Sqoop", "Pig"], "ans": 1, "exp": "教材2.2.10：Ambari支持HDFS/MR/Hive/Pig/HBase/ZK/Sqoop管理。"}, {"ch": 2, "t": "mc", "q": "在 Hadoop 中，用于设置 JAVA_HOME 路径的用户环境配置文件通常是？", "opts": ["core-site.xml", "hdfs-site.xml", "~/.bashrc", "mapred-site.xml"], "ans": 2, "exp": "教材2.3.4：在~/.bashrc中配置JAVA_HOME，并执行source ~/.bashrc生效。"}, {"ch": 2, "t": "mc", "q": "伪分布式安装时，配置 fs.defaultFS=hdfs://localhost:9000 的文件是？", "opts": ["core-site.xml", "hdfs-site.xml", "slaves", "workers"], "ans": 0, "exp": "教材2.3.6：core-site.xml配置hadoop.tmp.dir和fs.defaultFS。"}, {"ch": 2, "t": "mc", "q": "伪分布式安装时，设置 dfs.replication=1 的配置文件是？", "opts": ["core-site.xml", "hdfs-site.xml", "yarn-site.xml", "hadoop-env.sh"], "ans": 1, "exp": "教材2.3.6：dfs.replication在hdfs-site.xml中配置。"}, {"ch": 2, "t": "mc", "q": "Hadoop 3.1.3 伪分布式启动 HDFS 后，通过浏览器查看集群信息的默认端口是？", "opts": ["50070", "8080", "9870", "9000"], "ans": 2, "exp": "教材2.3.6：Hadoop 3.x 默认 Web 页面为 http://localhost:9870（9000为RPC通信端口）。"}, {"ch": 2, "t": "mc", "q": "Hadoop 伪分布式启动成功执行 jps 后，不会出现的进程是？", "opts": ["NameNode", "SecondaryNameNode", "DataNode", "JobTracker"], "ans": 3, "exp": "教材2.3.6：仅启动 start-dfs.sh 时会出现 jps、NameNode、SecondaryNameNode、DataNode。"}, {"ch": 2, "t": "tf", "q": "Hadoop 是基于 Java 语言开发的，因此具有良好的跨平台特性。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材2.1.1。"}, {"ch": 2, "t": "tf", "q": "Hadoop 上的应用程序只能使用 Java 编写，不支持 C++ 等其他语言。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材2.1.3：Hadoop支持多种编程语言，如C++。"}, {"ch": 2, "t": "tf", "q": "2018年10月，两大 Hadoop 商业化发行版公司 Cloudera 和 Hortonworks 宣布合并。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材2.1.5。"}, {"ch": 2, "t": "tf", "q": "Hive 提供了类似 SQL 的 HiveQL 语言，并能将其转换为 MapReduce 任务运行。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材2.2.4。"}, {"ch": 2, "t": "tf", "q": "Pig 是一种关系型数据库管理系统，需要提前创建严格的二维表模式。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。Pig是一种数据流语言和运行环境，无需像关系库那样提前建严格表结构。"}, {"ch": 2, "t": "tf", "q": "Hadoop 单机模式也会使用分布式文件系统 HDFS 存储数据。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材2.3.5：单机模式采用本地文件系统，不使用 HDFS。"}, {"ch": 2, "t": "tf", "q": "Hadoop 伪分布式模式下，NameNode 和 DataNode 进程运行在同一台机器上。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材2.3.6。"}, {"ch": 2, "t": "tf", "q": "Hadoop 伪分布式安装必须配置 SSH 无密码登录，否则启动守护进程时会出现登录障碍。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材2.3.3。"}, {"ch": 2, "t": "tf", "q": "每次重启伪分布式 Hadoop 集群前，都必须重新执行一次 hdfs namenode -format。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。格式化仅在初次搭建时执行一次，重复格式化会导致数据丢失和 clusterID 不一致。"}, {"ch": 2, "t": "tf", "q": "再次运行同一个 MapReduce 示例前，如果输出目录 output 已存在，必须先删除该目录。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材2.3.6：hdfs dfs -rm -r output。"}, {"ch": 3, "t": "mc", "q": "HDFS 是针对谷歌哪一项技术的开源实现？", "opts": ["BigTable", "GFS", "MapReduce", "Chubby"], "ans": 1, "exp": "教材3.1：HDFS是Google File System(GFS)的开源实现。"}, {"ch": 3, "t": "mc", "q": "计算机集群中，同一个机架上的节点一般采用什么网络互连？", "opts": ["蓝牙", "吉比特以太网", "Zigbee", "串口线"], "ans": 1, "exp": "教材3.1.1：每个机架8~64节点，机架内常采用吉比特以太网。"}, {"ch": 3, "t": "mc", "q": "普通操作系统（Windows/Linux）划分磁盘空间的最小单位“磁盘块”通常是？", "opts": ["512 Byte", "64 MB", "128 MB", "1 GB"], "ans": 0, "exp": "教材3.1.2。"}, {"ch": 3, "t": "mc", "q": "在分布式文件系统中，如果一个文件大小小于一个数据块的大小，它会怎样？", "opts": ["占满整个数据块", "不占用整个数据块的存储空间", "报错无法存入", "自动补零填满"], "ans": 1, "exp": "教材3.1.2：若文件小于一个块，并不占用整个数据块的存储空间。"}, {"ch": 3, "t": "mc", "q": "HDFS 设计需求中，对于并发控制的实现情况是？", "opts": ["支持多用户同时随机写", "任何时间只允许一个程序写入某个文件", "完全不支持写入", "采用两阶段锁"], "ans": 1, "exp": "表3-1：HDFS并发控制非常简单，任何时间只允许一个程序写入某个文件。"}, {"ch": 3, "t": "mc", "q": "HDFS 的文件模型是什么？", "opts": ["随机读写模型", "一次写入、多次读取", "多次写入、一次读取", "仅读不写"], "ans": 1, "exp": "教材3.2。"}, {"ch": 3, "t": "mc", "q": "HDFS 教材第3章提到的默认数据块（Block）大小是多少？（新版为128MB）", "opts": ["4 KB", "4 MB", "64 MB", "512 MB"], "ans": 2, "exp": "教材3.3.1默认64MB；第7章习题12指出较新版本默认128MB。"}, {"ch": 3, "t": "mc", "q": "在 NameNode 中，每条文件、目录或块元数据大约占用多少内存？", "opts": ["15 Byte", "150 Byte", "15 KB", "150 KB"], "ans": 1, "exp": "教材3.2：约150Byte，1000万个文件约需3GB内存。"}, {"ch": 3, "t": "mc", "q": "HDFS 为什么将块设置得远大于普通文件系统？", "opts": ["为了兼容软盘", "为了最小化寻址开销", "为了支持小文件", "为了减少磁盘容量"], "ans": 1, "exp": "教材3.3.1：把寻道和数据块定位开销分摊到大数据中。"}, {"ch": 3, "t": "mc", "q": "NameNode 内存中不持久化存储以下哪项信息？", "opts": ["文件系统树", "文件夹元数据", "每个块所在的DataNode位置信息", "EditLog"], "ans": 2, "exp": "教材3.3.2：块所在DataNode的位置信息在每次启动时扫描各DataNode重构。"}, {"ch": 3, "t": "mc", "q": "NameNode 启动加载 FsImage 并重放 EditLog 期间处于什么状态？", "opts": ["维护模式", "安全模式（只读）", "读写模式", "休眠模式"], "ans": 1, "exp": "教材3.3.2：安全模式期间只对外提供读操作，不提供写操作。"}, {"ch": 3, "t": "mc", "q": "关于第二名称节点（Secondary NameNode），下列描述错误的是？", "opts": ["可合并 EditLog 和 FsImage", "可减小 EditLog 大小缩短重启时间", "可作为名称节点检查点", "可在 NN 故障时无缝自动切换为热备"], "ans": 3, "exp": "教材3.3.3：SecondaryNN 不是热备份，t1~t2间更新可能丢失。"}, {"ch": 3, "t": "mc", "q": "HDFS 采用的体系结构模型是？", "opts": ["对等 P2P", "主从（Master/Slave）", "总线型", "环形"], "ans": 1, "exp": "教材3.4.1：一个NameNode + 若干DataNode。"}, {"ch": 3, "t": "mc", "q": "HDFS 所有的通信协议构建在什么基础之上？", "opts": ["UDP", "TCP/IP 与 RPC", "ICMP", "FTP"], "ans": 1, "exp": "教材3.4.3：基于TCP/IP，交互通过RPC远程过程调用实现。"}, {"ch": 3, "t": "mc", "q": "HDFS 默认的冗余复制因子是多少？", "opts": ["1", "2", "3", "5"], "ans": 2, "exp": "教材3.5.2：默认为3。"}, {"ch": 3, "t": "mc", "q": "HDFS 3副本放置策略中，第3个副本放在？", "opts": ["第1副本同一节点", "与第1副本不同机架节点", "与第1副本相同机架的其他节点", "随机节点"], "ans": 2, "exp": "教材3.5.2。"}, {"ch": 3, "t": "mc", "q": "HDFS 流水线复制时，DataNode 每收到多少数据就写入本地并向下一节点转发？", "opts": ["512 B", "4 KB", "4 MB", "64 MB"], "ans": 1, "exp": "教材3.5.2：第1个DataNode每接收到4KB数据便写入本地并传给第2个DataNode。"}, {"ch": 3, "t": "mc", "q": "当 DataNode 发生故障时，NameNode 通过什么机制发现它“死机”？", "opts": ["人工巡检", "未按时收到心跳信息", "客户端报错", "定时重启"], "ans": 1, "exp": "教材3.5.3：未按时发心跳标记死机，副本不足则触发重新复制。"}, {"ch": 3, "t": "mc", "q": "HDFS 客户端读取数据块时采用哪种校验方式确保数据未损坏？", "opts": ["MD5 和 SHA-1", "RSA", "AES", "Base64"], "ans": 0, "exp": "教材3.5.3：使用MD5和SHA-1校验。"}, {"ch": 3, "t": "mc", "q": "HDFS 读数据时，获取文件块位置列表调用的内部方法是？", "opts": ["ClientProtocol.create()", "ClientProtocol.getBlockLocations()", "ClientProtocol.complete()", "FileSystem.delete()"], "ans": 1, "exp": "教材3.6.1。"}, {"ch": 3, "t": "mc", "q": "HDFS 写数据时，确认包（ACK Packet）的传输方向是？", "opts": ["从客户端顺流到最后一个DataNode", "沿数据流管道从各DataNode逆流返回客户端", "直接发往NameNode", "广播给所有机架"], "ans": 1, "exp": "教材3.6.2：确认包沿着数据流管道逆流而上。"}, {"ch": 3, "t": "mc", "q": "HDFS Shell 命令中，用于改变文件副本系数的是？", "opts": ["hadoop fs -chmod", "hadoop fs -setrep", "hadoop fs -chown", "hadoop fs -getmerge"], "ans": 1, "exp": "教材3.7.1。"}, {"ch": 3, "t": "tf", "q": "HDFS 的安全性较强，内置了完整的企业级加密与多租户强隔离。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。表3-1指出HDFS安全性较弱，且单一命名空间无法隔离。"}, {"ch": 3, "t": "tf", "q": "HDFS 为了获得更高的数据吞吐量，放宽了一部分 POSIX 要求，采用流式读取。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材3.2。"}, {"ch": 3, "t": "tf", "q": "对于低延迟（如几十毫秒）数据访问需求，HBase 是比 HDFS 更好的选择。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材3.2。"}, {"ch": 3, "t": "tf", "q": "HDFS 块大小设置得越大越好，比如设为 10 GB 能无限提升性能。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材3.3.1：块过大导致 MapReduce 启动的 Map 任务太少，降低并行处理速度。"}, {"ch": 3, "t": "tf", "q": "HDFS 正常运行时，所有的文件更新操作都直接写入 FsImage，而不是 EditLog。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。实时更新写入 EditLog；FsImage 太大直接写非常慢。"}, {"ch": 3, "t": "tf", "q": "Secondary NameNode 在合并时若 NameNode 在 t1 和 t2 时刻之间宕机，部分元数据会丢失。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材3.3.3明确说明。"}, {"ch": 3, "t": "tf", "q": "在 HDFS 访问数据的整个过程中，用户实际数据流不会经过 NameNode。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材3.4.1：极大减轻中心服务器负担。"}, {"ch": 3, "t": "tf", "q": "NameNode 会主动向 DataNode 发起 RPC 调用以命令其删除数据块。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材3.4.3：NameNode 不会主动发起 RPC，而是响应来自客户端和 DataNode 的 RPC 请求。"}, {"ch": 3, "t": "tf", "q": "HDFS 1.0 支持文件的硬链接和软链接（快捷方式）。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材3.4.2：不支持硬链接、软链接和磁盘配额。"}, {"ch": 3, "t": "tf", "q": "HDFS 多副本存储可以同时加快并发读取速度、容易检查数据错误并保证可靠性。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材3.5.1的3个优点。"}, {"ch": 3, "t": "tf", "q": "客户端读取 HDFS 数据块时，会随机挑选一个副本读取，不考虑机架距离。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材3.5.2：会优先选择与客户端同一机架的副本。"}, {"ch": 3, "t": "tf", "q": "hadoop fs -moveFromLocal 与 -put 的区别在于前者上传后会删除本地源文件。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材3.7.1。"}, {"ch": 3, "t": "tf", "q": "hadoop fs -test -e 检查文件是否存在，若存在则返回 0。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材3.7.1。"}, {"ch": 3, "t": "tf", "q": "严格来说，HDFS 客户端并不算是 HDFS 服务端本身的一部分。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材3.4.4。"}, {"ch": 4, "t": "mc", "q": "HBase 是针对谷歌哪一个分布式存储系统的开源实现？", "opts": ["GFS", "BigTable", "MapReduce", "Spanner"], "ans": 1, "exp": "教材4.1。"}, {"ch": 4, "t": "mc", "q": "与 BigTable 的底层组件对应，Chubby 在 HBase 中对应？", "opts": ["HDFS", "Hadoop MapReduce", "ZooKeeper", "Hive"], "ans": 2, "exp": "表4-1：GFS↔HDFS，MapReduce↔Hadoop MR，Chubby↔ZooKeeper。"}, {"ch": 4, "t": "mc", "q": "HBase 中存储的所有数据在底层都被视为什么类型？", "opts": ["int/float/varchar", "未解释的字节数组 byte[]", "JSON 对象", "关系元组"], "ans": 1, "exp": "教材4.1.3 & 4.3.2。"}, {"ch": 4, "t": "mc", "q": "HBase 支持的唯一索引是？", "opts": ["列族", "列限定符", "行键（Row Key）", "时间戳"], "ans": 2, "exp": "教材4.1.3：HBase仅有行键一个索引。"}, {"ch": 4, "t": "mc", "q": "HBase 访问表中的行有 3 种方式，不包括以下哪一项？", "opts": ["单个行键访问", "行键区间访问", "全表扫描", "按非索引列直接 B+ 树查询"], "ans": 3, "exp": "教材4.3.2。"}, {"ch": 4, "t": "mc", "q": "HBase 行键（Row Key）的最大长度是多少？", "opts": ["256 B", "1 KB", "64 KB", "1 MB"], "ans": 2, "exp": "教材4.3.2：最大64KB，实际常用10~100Byte。"}, {"ch": 4, "t": "mc", "q": "HBase 中，数据在表内是按照行键的什么顺序存储的？", "opts": ["插入先后顺序", "字典序", "哈希随机顺序", "时间戳升序"], "ans": 1, "exp": "教材4.3.2。"}, {"ch": 4, "t": "mc", "q": "HBase 的“四维坐标”依次包括？", "opts": ["表/行/列/值", "行键/列族/列限定符/时间戳", "库/表/列/版本", "Region/Store/MemStore/HFile"], "ans": 1, "exp": "教材4.3.3：[“行键”,“列族”,“列限定符”,“时间戳”]。"}, {"ch": 4, "t": "mc", "q": "同一单元格的多个历史版本按照时间戳怎样排序？", "opts": ["升序", "降序（最新先读）", "随机", "按字符大小"], "ans": 1, "exp": "教材4.3.2。"}, {"ch": 4, "t": "mc", "q": "传统关系数据库采用的存储模型 NSM 指的是？", "opts": ["列存储模型", "行存储模型", "图存储模型", "文档存储模型"], "ans": 1, "exp": "教材4.3.6：N-ary Storage Model（行存储），DSM 为列存储。"}, {"ch": 4, "t": "mc", "q": "每个 HBase Region 的默认大小大约是多少？", "opts": ["64 KB", "1~5 MB", "100~200 MB", "10 GB"], "ans": 2, "exp": "教材4.4.2。"}, {"ch": 4, "t": "mc", "q": "通常在每个 Region 服务器上会放置多少个 Region？", "opts": ["1~2 个", "10~1000 个", "100 万个", "固定 10 个"], "ans": 1, "exp": "教材4.4.2。"}, {"ch": 4, "t": "mc", "q": "HBase 三层定位结构从第1层到第3层依次是？", "opts": [".META. → -ROOT- → ZK", "ZK文件 → -ROOT-表 → .META.表", "-ROOT- → ZK → .META.", "Master → ZK → -ROOT-"], "ans": 1, "exp": "表4-6。"}, {"ch": 4, "t": "mc", "q": "假设 .META. 每行占 1KB，每 Region 限 128MB，三层结构最多可寻址多少用户 Region？", "opts": ["2¹⁰", "2¹⁷", "2²⁴", "2³⁴"], "ans": 3, "exp": "128MB/1KB = 2¹⁷；2¹⁷ × 2¹⁷ = 2³⁴。"}, {"ch": 4, "t": "mc", "q": "HBase 中负责帮助选出唯一主 Master（避免单点失效）的组件是？", "opts": ["HDFS", "ZooKeeper", "RegionServer", "HLog"], "ans": 1, "exp": "教材4.5.1。"}, {"ch": 4, "t": "mc", "q": "每个 Store 对应表中的一个什么结构？", "opts": ["一行", "一个列族", "整个表", "一个单元格"], "ans": 1, "exp": "教材4.5.2 & 4.5.3：每个Store对应表中的一个列族存储。"}, {"ch": 4, "t": "mc", "q": "用户向 HBase 写入数据时，必须先写入哪一项才能返回 commit()？", "opts": ["仅写入 MemStore", "写入 MemStore 和 HLog（写入 HLog 后返回）", "直接写入 HDFS", "写入 .META. 表"], "ans": 1, "exp": "教材4.5.2 & 4.5.4。"}, {"ch": 4, "t": "mc", "q": "当 MemStore 缓存满时，系统会周期性调用什么方法将其刷入磁盘 StoreFile？", "opts": ["Store.compact()", "Region.flushcache()", "Table.close()", "Admin.balancer()"], "ans": 1, "exp": "教材4.5.2。"}, {"ch": 4, "t": "mc", "q": "当一个 Store 中 StoreFile 文件数量达到阈值时，会触发什么操作？", "opts": ["合并 compact()", "删除", "重命名", "清空表"], "ans": 0, "exp": "教材4.5.2 & 4.5.3。"}, {"ch": 4, "t": "mc", "q": "在 HBase 中，默认情况下 hbase.rootdir 若不修改则指向哪里？", "opts": ["hdfs://localhost:9000/hbase", "/tmp/hbase-${user.name}", "~/hbase", "/var/lib/hbase"], "ans": 1, "exp": "教材4.6.2：默认指向/tmp，重启操作系统会丢失数据！"}, {"ch": 4, "t": "mc", "q": "HBase Shell 中，删除表（drop）之前必须先执行哪个命令？", "opts": ["truncate", "disable", "enable", "alter"], "ans": 1, "exp": "教材4.6.1。"}, {"ch": 4, "t": "mc", "q": "HBase 访问接口中，支持 C++、PHP、Python 等多语言在线访问的是？", "opts": ["HBase Shell", "Thrift Gateway", "Native Java API", "Pig"], "ans": 1, "exp": "表4-2。"}, {"ch": 4, "t": "tf", "q": "HBase 不支持事务，因此无法实现跨行的原子性操作。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材4.1.3。"}, {"ch": 4, "t": "tf", "q": "在 HBase 中，更新操作会直接覆盖删除原来的旧值。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.1.3 & 4.3.1：会生成带新时间戳的新版本，旧版本仍保留。"}, {"ch": 4, "t": "tf", "q": "HBase 的列族在建表后可以频繁修改，数量可以轻松达到上万个。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.3.2：列族须建表时定义，数量不宜过多（仅限几十个），不能频繁修改。"}, {"ch": 4, "t": "tf", "q": "HBase 物理视图中，空单元格会被存储为一个占空间的 null 字符串。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.3.5：根本不会被存储，请求时返回 null。"}, {"ch": 4, "t": "tf", "q": "列式数据库（DSM）的优势在于降低 I/O 开销、支持高并发与高压缩比，但元组重构代价高。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材4.3.6。"}, {"ch": 4, "t": "tf", "q": "HBase 客户端每次读写数据都必须先连接 Master 主服务器中转数据。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.4.1 & 4.4.3：客户端通过 ZK 和三级寻址直连 RegionServer，不经 Master。"}, {"ch": 4, "t": "tf", "q": "-ROOT- 表本身也可以被分裂成多个 Region。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.4.3：-ROOT- 表不能分裂，永远只存在一个 Region。"}, {"ch": 4, "t": "tf", "q": "同一时刻，一个 Region 可以同时分配给两个不同的 Region 服务器进行写入。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.5.1：任何时刻一个 Region 只能分配给一个 RegionServer。"}, {"ch": 4, "t": "tf", "q": "HBase 本身自带多副本数据复制功能，不需要依赖 HDFS。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.5.1：HBase 自身不具备数据复制与副本维护功能，依赖底层 HDFS。"}, {"ch": 4, "t": "tf", "q": "在 HBase 中，每个 Region 都单独维护自己专属的一个 HLog 文件。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.5.4：每个 RegionServer 只维护一个 HLog，所有 Region 共用。"}, {"ch": 4, "t": "tf", "q": "HBase 的 HLog 是一种预写式日志（Write Ahead Log, WAL）。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材4.5.4。"}, {"ch": 4, "t": "tf", "q": "在 HBase 编程实例中，只需导入 HBase lib 下的 JAR 包，无需再导入 Hadoop 的 JAR 包以免冲突。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材4.6.2明确提醒。"}, {"ch": 4, "t": "tf", "q": "Admin 和 Table 接口可以直接用 new Admin() 或 new Table() 实例化。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.6.2：须通过 Connection.getAdmin() / Connection.getTable() 获取。"}, {"ch": 4, "t": "tf", "q": "HBase 的 Table 对象在多线程环境中直接共享 put/delete 是绝对线程安全的。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材4.6.2：多线程环境写缓冲器可能崩溃，建议使用 ConnectionFactory。"}, {"ch": 5, "t": "mc", "q": "关系数据库之父埃德加·弗兰克·科德是在哪一年提出关系模型的？", "opts": ["1960年", "1970年", "1980年", "1990年"], "ans": 1, "exp": "教材5.2：1970年提出。"}, {"ch": 5, "t": "mc", "q": "传统关系数据库的事务机制 ACID 是由哪位图灵奖得主提出的？", "opts": ["科德", "詹姆斯·格雷", "埃里克·布鲁尔", "道格·卡廷"], "ans": 1, "exp": "教材5.2.2：1998年图灵奖得主詹姆斯·格雷。"}, {"ch": 5, "t": "mc", "q": "以下哪项不是 Web 2.0 时代关系数据库难以满足的需求？", "opts": ["海量数据管理", "高并发实时读写", "高可扩展与高可用", "严格的本地单机事务"], "ans": 3, "exp": "教材5.2.1。"}, {"ch": 5, "t": "mc", "q": "与关系库相比，以下哪项是 NoSQL 的突出优势？", "opts": ["强事务一致性", "完善的 SQL 标准", "灵活的数据模型与横向扩展性", "复杂多表连接性能"], "ans": 2, "exp": "表5-1。"}, {"ch": 5, "t": "mc", "q": "在 NoSQL 四大类型中，Redis 和 Memcached 属于？", "opts": ["键值数据库", "列族数据库", "文档数据库", "图数据库"], "ans": 0, "exp": "表5-2。"}, {"ch": 5, "t": "mc", "q": "Cassandra 和 HBase 属于哪种 NoSQL 数据库？", "opts": ["键值数据库", "列族数据库", "文档数据库", "图数据库"], "ans": 1, "exp": "表5-3。"}, {"ch": 5, "t": "mc", "q": "MongoDB 和 CouchDB 属于哪种 NoSQL 数据库？", "opts": ["键值数据库", "列族数据库", "文档数据库", "图数据库"], "ans": 2, "exp": "表5-4。"}, {"ch": 5, "t": "mc", "q": "Neo4j 和 OrientDB 属于哪种 NoSQL 数据库？", "opts": ["键值数据库", "列族数据库", "文档数据库", "图数据库"], "ans": 3, "exp": "表5-5。"}, {"ch": 5, "t": "mc", "q": "文档数据库与键值数据库最大的区别在于？", "opts": ["文档数据库支持对文档内容（Value）建索引和查询", "文档数据库不支持扩展", "键值数据库支持多表连接", "文档数据库只能存整数"], "ans": 0, "exp": "教材5.4.3：键值数据库中 Value 透明不可见，不能按值建索引。"}, {"ch": 5, "t": "mc", "q": "CAP 理论是由哪位教授在 2000 年提出的？", "opts": ["吉姆·格雷", "埃里克·布鲁尔（Eric Brewer）", "舍恩伯格", "拉里·佩奇"], "ans": 1, "exp": "教材5.5.1。"}, {"ch": 5, "t": "mc", "q": "CAP 理论中的 “P” 代表？", "opts": ["Performance（性能）", "Persistence（持久化）", "Partition Tolerance（分区容忍性）", "Privacy（隐私）"], "ans": 2, "exp": "教材5.5.1。"}, {"ch": 5, "t": "mc", "q": "在 CAP 三角形中，MySQL、SQL Server、PostgreSQL 选择的是？", "opts": ["CA", "CP", "AP", "CAP"], "ans": 0, "exp": "图5-4：选择CA，放弃P。"}, {"ch": 5, "t": "mc", "q": "在 CAP 三角形中，HBase、MongoDB、Neo4j、Redis 选择的是？", "opts": ["CA", "CP", "AP", "CAP"], "ans": 1, "exp": "图5-4：选择CP，放弃A。"}, {"ch": 5, "t": "mc", "q": "在 CAP 三角形中，Cassandra、Dynamo、CouchDB、Riak 选择的是？", "opts": ["CA", "CP", "AP", "CAP"], "ans": 2, "exp": "图5-4：选择AP，放弃C。"}, {"ch": 5, "t": "mc", "q": "BASE 模型中的三要素是？", "opts": ["基本可用、软状态、最终一致性", "强一致、原子性、持久性", "基本可用、硬状态、强一致", "备份、可用、安全、扩展"], "ans": 0, "exp": "教材5.5.2。"}, {"ch": 5, "t": "mc", "q": "Google Spanner 能实现全球扩展与外部一致性，关键依赖哪一时间 API？", "opts": ["NTP", "TrueTime（GPS+原子钟，精度<10ms）", "System.currentTimeMillis()", "CRON"], "ans": 1, "exp": "教材5.6。"}, {"ch": 5, "t": "tf", "q": "NoSQL 数据库已经完全取代传统关系数据库，未来不再需要 MySQL 和 Oracle。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材5.3 & 5.6：OldSQL、NoSQL、NewSQL 三者各自有适用场景并长期共存。"}, {"ch": 5, "t": "tf", "q": "亚马逊等电商常采用混合架构：购物车用键值库，订单用关系库，历史订单用文档库。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材5.3。"}, {"ch": 5, "t": "tf", "q": "键值数据库非常擅长多条件复杂查询和多表关联查询。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材5.4.1：条件查询是键值数据库的弱项。"}, {"ch": 5, "t": "tf", "q": "分布式系统可以同时完美满足一致性（C）、可用性（A）和分区容忍性（P）。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。CAP理论证明最多只能同时满足2个。"}, {"ch": 5, "t": "tf", "q": "“硬状态”允许系统在一段时间存在数据不同步，有一定的滞后性。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。那是“软状态（Soft-state）”。"}, {"ch": 5, "t": "tf", "q": "最终一致性中，从写操作完成到后续访问能读到最新值的时间间隔称为“不一致窗口”。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材5.5.3。"}, {"ch": 5, "t": "tf", "q": "“读己之所写”一致性是指进程 A 自己执行更新后，后续访问总能看到更新后的值。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材5.5.3。"}, {"ch": 5, "t": "tf", "q": "单调读一致性是指进程 A 如果已经看到了某个值，后续访问不会返回比该值更旧的值。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材5.5.3。"}, {"ch": 5, "t": "tf", "q": "NewSQL 数据库的两个显著共同特点是：支持关系数据模型，并使用 SQL 作为主要接口。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材5.6。"}, {"ch": 5, "t": "tf", "q": "所有 NoSQL 数据库都已经统一了行业标准的查询语言。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。表5-1：NoSQL缺乏统一查询语言，标准化程度低。"}, {"ch": 6, "t": "mc", "q": "教材第6章将云数据库主要划入云计算哪一种服务模式？", "opts": ["IaaS", "PaaS", "SaaS（同时说明界限不绝对）", "DaaS"], "ans": 2, "exp": "教材6.1.2：本书把云数据库划入SaaS，但指出也有观点划入PaaS。"}, {"ch": 6, "t": "mc", "q": "成立1999年并提出“终结软件”口号的 SaaS 先驱厂商是？", "opts": ["Oracle", "Salesforce", "IBM", "Yahoo!"], "ans": 1, "exp": "教材6.1.1。"}, {"ch": 6, "t": "mc", "q": "腾讯云数据库官方数据：平均 1 元可获得的 QPS 从自建 24 次提升到？", "opts": ["48 次", "60 次", "83 次（+346%）", "200 次"], "ans": 2, "exp": "教材6.1.3。"}, {"ch": 6, "t": "mc", "q": "腾讯云数据库的服务可用性和数据可靠性分别达到？", "opts": ["99% / 99.9%", "99.99% / >99.999%", "95% / 99%", "99.5% / 99.5%"], "ans": 1, "exp": "教材6.1.3。"}, {"ch": 6, "t": "mc", "q": "Amazon 云数据库中，采用 md5_key 存储且结合固态盘实现低延迟的是？", "opts": ["RDS", "SimpleDB", "DynamoDB", "S3"], "ans": 2, "exp": "教材6.2.2：DynamoDB采用md5_key存储。"}, {"ch": 6, "t": "mc", "q": "Google Cloud SQL 是基于哪一种数据库构建的云数据库？", "opts": ["PostgreSQL", "Oracle", "MySQL", "SQL Server"], "ans": 2, "exp": "教材6.2.3。"}, {"ch": 6, "t": "mc", "q": "Microsoft SQL Azure 体系中，通常一个数据库分散存储到几台 SQL Server VM 中？", "opts": ["1台", "3~5台", "20台", "100台"], "ans": 1, "exp": "教材6.2.4。"}, {"ch": 6, "t": "mc", "q": "阿里巴巴核心数据库团队开发的 UMP（Unified MySQL Platform）关键模块采用什么语言？", "opts": ["Python", "Erlang", "Go", "PHP"], "ans": 1, "exp": "教材6.3.1。"}, {"ch": 6, "t": "mc", "q": "UMP 系统中用于存储元数据及“路由表”的分布式数据库是？", "opts": ["MySQL", "Mnesia", "Redis", "HBase"], "ans": 1, "exp": "教材6.3.2。"}, {"ch": 6, "t": "mc", "q": "UMP 系统中负责节点间可靠消息通信的队列中间件是？", "opts": ["Kafka", "RabbitMQ", "ActiveMQ", "Flume"], "ans": 1, "exp": "教材6.3.2。"}, {"ch": 6, "t": "mc", "q": "UMP 系统中实现不停机动态扩容、缩容与迁移的增量复制工具是？", "opts": ["愚公系统", "精卫系统", "夸父系统", "盘古系统"], "ans": 0, "exp": "教材6.3.2。"}, {"ch": 6, "t": "mc", "q": "UMP 中作为集群内部唯一入口实现负载均衡的开源组件是？", "opts": ["Nginx", "LVS", "HAProxy", "Tomcat"], "ans": 1, "exp": "教材6.3.2：LVS（Linux Virtual Server）。"}, {"ch": 6, "t": "mc", "q": "UMP 中读写分离机制在每次写操作后开启多少毫秒计时器强制读主库？", "opts": ["50 ms", "100 ms", "300 ms", "1000 ms"], "ans": 2, "exp": "教材6.3.3。"}, {"ch": 6, "t": "mc", "q": "在 UMP 中，“多个 MySQL 实例共享同一台物理机”时使用的资源隔离方式是？", "opts": ["Proxy 限制 QPS", "用 Cgroup 限制 MySQL 进程资源", "IP 白名单", "SQL 拦截"], "ans": 1, "exp": "表6-4。"}, {"ch": 6, "t": "mc", "q": "在 UMP 中，“多个用户共享同一个 MySQL 实例”时使用的资源隔离方式是？", "opts": ["Proxy 服务器端限制 QPS", "Cgroup", "SSL 加密", "双主热备"], "ans": 0, "exp": "表6-4。"}, {"ch": 6, "t": "mc", "q": "以下哪项不属于 UMP 的 4 大数据安全机制？", "opts": ["SSL 数据库连接", "IP 白名单", "操作日志记录", "关闭所有端口禁止访问"], "ans": 3, "exp": "教材6.3.3(7)：SSL、IP白名单、操作日志、SQL拦截（如拦截 select *）。"}, {"ch": 6, "t": "tf", "q": "云数据库拥有一套完全独立于关系模型和 NoSQL 模型之外的专属数据模型。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材6.1.5：云数据库没有专属数据模型，底层仍使用关系型或 NoSQL。"}, {"ch": 6, "t": "tf", "q": "从现阶段市场整体看，云数据库的后端数据库以 MySQL 为主、NoSQL 为辅。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材6.1.5。"}, {"ch": 6, "t": "tf", "q": "Amazon SimpleDB 存在单表限制、性能不稳定和仅支持最终一致性等缺陷。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材6.2.2。"}, {"ch": 6, "t": "tf", "q": "Microsoft SQL Azure 既支持局部事务，也完全支持跨节点分布式事务。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材6.2.4：支持局部事务，不支持分布式事务。"}, {"ch": 6, "t": "tf", "q": "UMP 系统中，ZooKeeper 既是全局配置服务器，又能通过分布式锁选出唯一“总管”Controller。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材6.3.2。"}, {"ch": 6, "t": "tf", "q": "UMP 中，小规模用户、中等规模用户和分库分表用户分别对应共享实例、独占实例和多实例。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材6.3.3。"}, {"ch": 6, "t": "tf", "q": "UMP 实现容灾时，Proxy 服务器同时向主库和从库写入新数据。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材6.3.3：Proxy 保证只向主库写入，更新由主从复制同步到从库。"}, {"ch": 6, "t": "tf", "q": "UMP 中 Agent 服务器部署在每台运行 MySQL 进程的物理机上，收集慢查询日志和 bin-log。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材6.3.2。"}, {"ch": 6, "t": "tf", "q": "UMP 的 Proxy 服务器可以通过拦截全表扫描语句（如 select *）来增强数据安全。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材6.3.3(7)。"}, {"ch": 6, "t": "tf", "q": "麻省理工学院研制的 Relational Cloud 支持在加密的数据上运行 SQL 查询。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材6.2.5。"}, {"ch": 7, "t": "mc", "q": "MapReduce 最早由哪家公司提出？", "opts": ["Yahoo!", "Google", "Facebook", "Microsoft"], "ans": 1, "exp": "教材7.1.1。"}, {"ch": 7, "t": "mc", "q": "大规模集成电路工艺逼近极限后，从哪一年开始摩尔定律逐渐失效？", "opts": ["1995年", "2000年", "2005年", "2015年"], "ans": 2, "exp": "教材7.1.1：2005年开始摩尔定律逐渐失效。"}, {"ch": 7, "t": "mc", "q": "MapReduce 编程模型将分布式并行计算高度抽象为哪两个函数？", "opts": ["Open 和 Close", "Map 和 Reduce", "Read 和 Write", "Push 和 Pull"], "ans": 1, "exp": "教材7.1.2。"}, {"ch": 7, "t": "mc", "q": "MapReduce 调度任务的核心理念是什么？", "opts": ["数据向计算靠拢", "计算向数据靠拢", "全网广播数据", "随机分配任务"], "ans": 1, "exp": "教材7.1.2：移动计算比移动数据更经济。"}, {"ch": 7, "t": "mc", "q": "Map 函数的输入输出形式（表7-1）为？", "opts": ["⟨k1,v1⟩ → ⟨k3,v3⟩", "⟨k1,v1⟩ → List(⟨k2,v2⟩)", "⟨k2,List(v2)⟩ → ⟨k3,v3⟩", "List → Map"], "ans": 1, "exp": "表7-1。"}, {"ch": 7, "t": "mc", "q": "Reduce 函数的输入输出形式（表7-1）为？", "opts": ["⟨k1,v1⟩ → List(⟨k2,v2⟩)", "⟨k2,List(v2)⟩ → ⟨k3,v3⟩", "⟨k1,v1⟩ → ⟨k1,v1⟩", "null → ⟨k,v⟩"], "ans": 1, "exp": "表7-1。"}, {"ch": 7, "t": "mc", "q": "在 MapReduce 执行中，Map 任务的中间结果保存在哪里？", "opts": ["HDFS", "本地磁盘存储", "NameNode 内存", "ZooKeeper"], "ans": 1, "exp": "教材7.2.1：输入输出在HDFS，中间结果在本地磁盘。"}, {"ch": 7, "t": "mc", "q": "MapReduce 中将输入文件逻辑切分为多个 InputSplit 的模块是？", "opts": ["OutputFormat", "InputFormat", "RecordReader", "Partitioner"], "ans": 1, "exp": "教材7.2.2。"}, {"ch": 7, "t": "mc", "q": "将 InputSplit 内部记录读取并转化为适合 Map 输入的键值对的组件是？", "opts": ["RecordReader (RR)", "Combiner", "JobTracker", "DataNode"], "ans": 0, "exp": "教材7.2.2。"}, {"ch": 7, "t": "mc", "q": "将无序的 ⟨key,value⟩ 处理成有序的 ⟨key,value-list⟩ 并交给 Reduce 的核心阶段称为？", "opts": ["Split", "Shuffle", "Format", "Serialize"], "ans": 1, "exp": "教材7.2.2 & 7.2.3。"}, {"ch": 7, "t": "mc", "q": "Map 端 Shuffle 内存缓存默认大小是多少？", "opts": ["32 MB", "64 MB", "100 MB", "512 MB"], "ans": 2, "exp": "教材7.2.3：默认100MB。"}, {"ch": 7, "t": "mc", "q": "Map 端缓存默认达到多少比例时启动后台线程溢写（Spill）？", "opts": ["0.5 (50MB)", "0.7 (70MB)", "0.8 (80MB)", "1.0 (100MB)"], "ans": 2, "exp": "教材7.2.3：溢写比例0.8，保留20MB防阻塞。"}, {"ch": 7, "t": "mc", "q": "MapReduce 默认的 Partitioner 分区公式是？", "opts": ["key mod R", "hash(key) mod R", "key / R", "random()"], "ans": 1, "exp": "教材7.2.3。"}, {"ch": 7, "t": "mc", "q": "Map 端磁盘归并时，溢出文件数量超过参数 min.num.spills.for.combine 默认值多少时可再运行 Combiner？", "opts": ["1", "2", "3", "10"], "ans": 2, "exp": "教材7.2.3：默认值为3。"}, {"ch": 7, "t": "mc", "q": "Reduce 端 Shuffle 每轮归并控制文件数的参数 io.sort.factor 默认值是？", "opts": ["3", "5", "10", "50"], "ans": 2, "exp": "教材7.2.3：默认值为10。"}, {"ch": 7, "t": "mc", "q": "若 Reduce 端有 50 个溢写文件，io.sort.factor=10，每轮归并后需要几轮归并成 5 个大文件？", "opts": ["1轮", "3轮", "5轮", "10轮"], "ans": 2, "exp": "教材7.2.3原例：5轮归并得到5个合并后的大文件。"}, {"ch": 7, "t": "mc", "q": "以下哪种任务【不能】直接使用 Combiner 而不改变最终结果？", "opts": ["求单词频数（SUM）", "求最大值（MAX）", "求最小值（MIN）", "直接求平均值（AVG）"], "ans": 3, "exp": "Combiner不能改变最终结果，求平均值不满足直接结合律。"}, {"ch": 7, "t": "mc", "q": "在 MapReduce 关系代数运算中，“选择（Selection）”操作需要怎样实现？", "opts": ["主要在 Map 端过滤，Reduce 为恒等式", "必须用 3 个串联 MR", "必须在 Reduce 端做笛卡尔积", "不能用 MR 实现"], "ans": 0, "exp": "教材7.4.1。"}, {"ch": 7, "t": "mc", "q": "在 MapReduce 中实现矩阵乘法 P = M × N，通常需要几个阶段串联？", "opts": ["1个 Map 阶段", "2个 MapReduce 串联（自然连接+分组聚合）", "无需 Reduce", "必须用图计算"], "ans": 1, "exp": "教材7.4.4。"}, {"ch": 7, "t": "mc", "q": "WordCount Java 代码中，用于将一行文本拆分为单词的工具类是？", "opts": ["StringTokenizer", "StringBuilder", "BufferedWriter", "FileInputFormat"], "ans": 0, "exp": "教材7.5.2。"}, {"ch": 7, "t": "mc", "q": "WordCount 程序中，Reduce 函数输入值的类型是？", "opts": ["IntWritable", "Iterable<IntWritable>", "Text", "Object"], "ans": 1, "exp": "教材7.5.3：经过Shuffle后变成Iterable容器。"}, {"ch": 7, "t": "mc", "q": "WordCount 中引用 org.apache.hadoop.io 包的主要功能是？", "opts": ["定义配置处理", "定义抽象文件系统", "定义通用 I/O API 与序列化类型", "调度任务"], "ans": 2, "exp": "表7-4。"}, {"ch": 7, "t": "tf", "q": "Hadoop 框架是用 Java 实现的，因此 MapReduce 应用程序也只能用 Java 来写。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材7.1.2：不一定用Java来写（如Streaming支持Python/C++）。"}, {"ch": 7, "t": "tf", "q": "在 MapReduce 中，不同的 Map 任务之间可以进行直接的点对点网络通信。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材7.2.1：不同Map之间、不同Reduce之间都不进行通信。"}, {"ch": 7, "t": "tf", "q": "只有当所有 Map 任务全部处理结束后，Reduce 过程才能真正开始计算。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材7.2.1。"}, {"ch": 7, "t": "tf", "q": "InputSplit 是对输入文件进行的物理切分，会在 HDFS 上复制出新文件。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材7.2.2：InputSplit是逻辑概念，仅记录数据位置和长度。"}, {"ch": 7, "t": "tf", "q": "只有 Map 任务需要考虑数据局部性（计算向数据靠拢），Reduce 任务无需考虑。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材7.2.1。"}, {"ch": 7, "t": "tf", "q": "Map 端的输出键（key）必须具有唯一性，不能输出相同 key 的多个键值对。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材7.1.3：键没有唯一性。"}, {"ch": 7, "t": "tf", "q": "Map 端 Shuffle 中，默认排序（Sort）是 MapReduce 的可选操作，默认不排序。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材7.2.3：排序是 MapReduce 的默认操作！"}, {"ch": 7, "t": "tf", "q": "Combiner 函数在 Map 端执行，本质上与 Reduce 相似，但只能称为“合并”。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材7.2.3。"}, {"ch": 7, "t": "tf", "q": "在 WordCount 中，Reduce 端多轮归并得到的若干个大文件还会再合并成一个总文件才交给 Reduce。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材7.2.3：直接输入 Reduce 任务，以减少磁盘读写开销。"}, {"ch": 7, "t": "tf", "q": "Reduce 端若数据量很小、缓存能全部存下，则无需溢写到磁盘，直接在内存中归并。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材7.2.3。"}, {"ch": 7, "t": "tf", "q": "适合用 MapReduce 处理的数据集必须能分解为许多彼此独立、可完全并行处理的小数据集。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材7.1.2。"}, {"ch": 7, "t": "tf", "q": "关系投影运算在 Map 端剔除多余列后，仍需 Reduce 端消除重复元组。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材7.4.1。"}, {"ch": 7, "t": "tf", "q": "如果 Map 端磁盘只有 1~2 个溢写文件，再次运行 Combiner 往往得不偿失。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材7.2.3。"}, {"ch": 7, "t": "tf", "q": "WordCount 运行时，若使用 job.setCombinerClass(IntSumReducer.class) 可显著减少网络传输量。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材7.5.5完整代码即如此配置。"}, {"ch": 8, "t": "mc", "q": "Hadoop 1.0 中，以下哪项不是其 MapReduce 与 HDFS 核心组件的局限性？", "opts": ["抽象层次低", "迭代操作效率低", "实时性差", "完美支持多作业 DAG 依赖"], "ans": 3, "exp": "教材8.1.1：MR1不提供作业依赖管理机制。"}, {"ch": 8, "t": "mc", "q": "Hadoop 1.0 迭代计算效率低的主要原因是？", "opts": ["CPU 太慢", "每次迭代的中间结果都需反复读写 HDFS", "网络带宽为零", "不支持整数运算"], "ans": 1, "exp": "教材8.1.1。"}, {"ch": 8, "t": "mc", "q": "表8-2 中，用于工作流协调与管理 Hadoop 作业依赖关系的组件是？", "opts": ["Pig", "Oozie", "Tez", "Kafka"], "ans": 1, "exp": "表8-2。"}, {"ch": 8, "t": "mc", "q": "HDFS HA 架构中，通常设置两个 NameNode，它们的状态分别是？", "opts": ["Primary 与 Secondary", "Active（活跃）与 Standby（待命）", "Master 与 Worker", "Leader 与 Reader"], "ans": 1, "exp": "教材8.2.1。"}, {"ch": 8, "t": "mc", "q": "HDFS HA 架构中，两个 NameNode 借助共享存储系统同步状态，以下哪项不属于教材提到的共享存储？", "opts": ["NFS", "QJM（仲裁日志管理器）", "ZooKeeper", "FTP"], "ans": 3, "exp": "教材8.2.1。"}, {"ch": 8, "t": "mc", "q": "HDFS HA 中由哪个组件确保任何时刻只有一个 Active NameNode，防止“两个管家”（脑裂）？", "opts": ["Secondary NameNode", "ZooKeeper", "DataNode", "Oozie"], "ans": 1, "exp": "教材8.2.1。"}, {"ch": 8, "t": "mc", "q": "一个具有 50 GB 内存的 HDFS 1.0 NameNode，启动一次大约需要多久？", "opts": ["2 秒", "30 秒", "30 分钟~2 小时", "24 小时"], "ans": 2, "exp": "教材8.2.2：纵向堆内存导致启动极慢。"}, {"ch": 8, "t": "mc", "q": "HDFS 联邦（Federation）主要解决了以下哪 3 个问题？", "opts": ["单点故障、安全、成本", "可扩展性、整体性能、隔离性", "并发写、低延迟、小文件", "SQL、流计算、图计算"], "ans": 1, "exp": "教材8.2.2。"}, {"ch": 8, "t": "mc", "q": "在 HDFS 联邦中，属于同一个命名空间的一组数据块构成的逻辑集合称为？", "opts": ["机架（Rack）", "块池（Block Pool）", "容器（Container）", "槽位（Slot）"], "ans": 1, "exp": "教材8.2.2。"}, {"ch": 8, "t": "mc", "q": "HDFS 联邦中，客户端共享和访问多个命名空间采用的方式是？", "opts": ["客户端挂载表（Client-Side Mount-Table）", "DNS 轮询", "单表扫描", "手工改 IP"], "ans": 0, "exp": "教材8.2.2(3)。"}, {"ch": 8, "t": "mc", "q": "业内总结 MapReduce 1.0（单一 JobTracker）支持集群主机数目的上限约为？", "opts": ["100 台", "400 台", "4000 台", "40000 台"], "ans": 2, "exp": "教材8.3.1。"}, {"ch": 8, "t": "mc", "q": "MapReduce 1.0 中资源被等量划分为哪两种彼此不能借用的“槽”？", "opts": ["CPU 槽和磁盘槽", "Map 槽和 Reduce 槽", "读槽和写槽", "主槽和从槽"], "ans": 1, "exp": "教材8.3.1。"}, {"ch": 8, "t": "mc", "q": "YARN 架构的核心设计思路可以概括为两个字？", "opts": ["集中", "放权", "加密", "合并"], "ans": 1, "exp": "教材8.3.2：将原 JobTracker 三大功能拆分。"}, {"ch": 8, "t": "mc", "q": "YARN 体系结构包含哪 3 个核心组件？", "opts": ["NameNode、DataNode、SecondaryNN", "ResourceManager、ApplicationMaster、NodeManager", "JobTracker、TaskTracker、Slot", "Master、RegionServer、ZK"], "ans": 1, "exp": "教材8.3.3。"}, {"ch": 8, "t": "mc", "q": "ResourceManager（RM）内部包含哪两个主要子组件？", "opts": ["资源调度器 + 应用程序管理器", "NameNode + DataNode", "Map + Reduce", "Container + Slot"], "ans": 0, "exp": "教材8.3.3。"}, {"ch": 8, "t": "mc", "q": "YARN 中负责单个作业生命周期内任务调度、监控与失败重启的组件是？", "opts": ["ResourceManager", "ApplicationMaster", "NodeManager", "DataNode"], "ans": 1, "exp": "教材8.3.3。"}, {"ch": 8, "t": "mc", "q": "YARN 动态分配资源的抽象单位是？", "opts": ["槽（Slot）", "容器（Container）", "块池（Block Pool）", "文件块（Block）"], "ans": 1, "exp": "教材8.3.3：封装了一定 CPU/内存/磁盘资源。"}, {"ch": 8, "t": "mc", "q": "YARN 的长远发展目标是实现？", "opts": ["一个框架多个集群", "一个集群多个框架", "一个节点多个数据库", "零存储计算"], "ans": 1, "exp": "教材8.3.6。"}, {"ch": 8, "t": "mc", "q": "在 Yahoo! 和 Twitter 中，超过 80%~90% 的 MapReduce 作业是由哪个组件生成的？", "opts": ["Flume", "Pig", "Sqoop", "Ambari"], "ans": 1, "exp": "教材8.4.1：Yahoo 90%+，Twitter 80%+。"}, {"ch": 8, "t": "mc", "q": "Tez 是支持哪一种作业模型的新一代计算框架？", "opts": ["线性链表", "DAG（有向无环图）", "星型模型", "纯键值"], "ans": 1, "exp": "教材8.4.2：Hortonworks用于优化Hive，性能提升约100倍。"}, {"ch": 8, "t": "mc", "q": "以下哪项是 LinkedIn 开发的高吞吐量分布式发布/订阅消息系统？", "opts": ["RabbitMQ", "Kafka", "Flume", "Tez"], "ans": 1, "exp": "教材8.4.3。"}, {"ch": 8, "t": "mc", "q": "与 Tez 仍基于优化 MR 作业不同，Impala、Dremel 和 Drill 采用的加速思路是？", "opts": ["抛弃 MR 自研分布式交互查询引擎", "增加更多 Map 槽", "把数据放软盘", "改用 Pig 脚本"], "ans": 0, "exp": "教材8.4.2。"}, {"ch": 8, "t": "tf", "q": "HDFS HA 通过热备份机制消除了单一 NameNode 的单点故障问题。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材8.2.1。"}, {"ch": 8, "t": "tf", "q": "HDFS HA 同时解决了可扩展性、整体性能瓶颈和资源隔离性问题。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材8.2.2：HA本质仍只有一个Active NN，扩展/性能/隔离由【HDFS 联邦】解决。"}, {"ch": 8, "t": "tf", "q": "HDFS 联邦部署多个独立 NameNode，因此它本身也彻底解决了单点故障问题。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材8.2.2：联邦中每个NN仍存在单点故障，需各自部署Standby。"}, {"ch": 8, "t": "tf", "q": "在 HDFS 联邦中，一个 NameNode 失效后，相关 DataNode 仍可继续为其他 NameNode 提供服务。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材8.2.2：数据节点是物理概念，块池是逻辑概念。"}, {"ch": 8, "t": "tf", "q": "HDFS 联邦具有良好的向后兼容性，原有单 NameNode 配置无需修改即可继续工作。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材8.2.2。"}, {"ch": 8, "t": "tf", "q": "HDFS HA 架构中，DataNode 需要同时向 Active 和 Standby 两个 NameNode 发送心跳和块信息。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材8.2.1。"}, {"ch": 8, "t": "tf", "q": "YARN 本身既是一个资源管理调度框架，也是一个内置的计算框架。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材8.3.2：YARN是纯粹的资源调度框架，剥离后的MR2.0才是计算框架。"}, {"ch": 8, "t": "tf", "q": "在 YARN 中，每个 NodeManager 直接负责管理每个 Map/Reduce 任务内部的执行状态。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材8.3.3：NodeManager只管抽象Container，任务状态由ApplicationMaster管。"}, {"ch": 8, "t": "tf", "q": "YARN 与 MapReduce 1.0 客户端 API 几乎完全不兼容，老程序必须全部重写。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材8.3.5：大部分API和接口保持兼容，老代码无需大改动。"}, {"ch": 8, "t": "tf", "q": "部署 YARN 后，Spark、Storm、Tez、MapReduce 可以共享同一套 HDFS 集群资源。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材8.3.6。"}, {"ch": 8, "t": "tf", "q": "Pig 非常适合低延迟单条记录查询，因为它可以只扫描极少部分数据。", "opts": ["正确", "错误"], "ans": 1, "exp": "错误。教材8.4.1：Pig面向批处理，查小部分数据仍需扫描全集或绝大部分数据。"}, {"ch": 8, "t": "tf", "q": "使用 Tez 执行多表 Join 的 HiveQL 语句时，中间结果无需每次都写入 HDFS。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材8.4.2图8-12。"}, {"ch": 8, "t": "tf", "q": "Kafka 在企业大数据平台中常扮演统一“数据交换枢纽”的角色。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材8.4.3。"}, {"ch": 8, "t": "tf", "q": "类似 YARN 的开源集群资源调度框架还有 Mesos、Corona、Borg 等。", "opts": ["正确", "错误"], "ans": 0, "exp": "正确。教材8.3.6。"}];
+const CHECKLISTS = {"1": ["掌握三次信息化浪潮的时间、标志、解决的问题与代表企业（表1-1）", "理解信息科技三大技术支撑：存储设备容量、CPU摩尔定律、网络带宽", "掌握数据产生方式三大阶段：运营式系统（被动）→ 用户原创内容（主动）→ 感知式系统（自动）", "熟练背诵大数据 5V 特征：Volume、Variety、Velocity、Value、Veracity", "掌握数据存储单位 1024 进位换算：Byte → KB → MB → GB → TB → PB → EB → ZB", "掌握科学研究的 4 种范式，重点区分第 3 范式与第 4 范式（数据密集型科学）", "理解大数据思维方式的三大转变：全样而非抽样、效率而非精确、相关而非因果", "掌握四大计算模式（批处理、流计算、图计算、查询分析）及代表框架", "掌握云计算三种服务模式（IaaS/PaaS/SaaS）及三大部署类型（公有/私有/混合）", "掌握物联网四层技术架构（感知/网络/处理/应用）及与大数据、云计算的共生关系"], "2": ["了解 Hadoop 起源（Apache Nutch、Google GFS 与 MapReduce 论文、Doug Cutting）", "掌握 Hadoop 7 大特性：高可靠、高效、高扩展、高容错、成本低、Linux运行、多语言", "掌握 Hadoop 1.0 / 2.0 / 3.0 三代演进及 JDK 版本要求（3.1.3 需 JDK 1.8）", "熟悉 Hadoop 生态核心组件定位：HDFS、HBase、MR、YARN、Hive、Pig、Mahout、ZK、Flume、Sqoop、Ambari", "掌握 Ubuntu 伪分布式安装 6 步法（创建用户、SSH免密、JDK配置、解压、XML修改、格式化启动）", "熟记 core-site.xml（fs.defaultFS=hdfs://localhost:9000）与 hdfs-site.xml（dfs.replication=1）", "掌握 jps 进程验证与 Web 管理页面地址 http://localhost:9870"], "3": ["掌握分布式文件系统 7 大设计需求及 HDFS 对应实现情况（表3-1）", "熟记 HDFS 五大设计目标与三大固有局限（低延迟、海量小文件、并发写与随机修改）", "理解 Block（块）设计原则（教材64MB，新版128MB）与不宜过大的原因", "掌握 NameNode 两大核心文件 FsImage 与 EditLog 的分工及启动安全模式", "掌握 Secondary NameNode 两大功能（合并日志与检查点），理解其并非热备份", "掌握 HDFS 机架感知 3 副本放置策略与 4KB 流水线复制过程", "掌握 HDFS 三种容错机制：NameNode备份、DataNode心跳重复制、MD5/SHA-1校验", "熟练画出 HDFS 读文件流程（open→getBlockLocations→read→close）与写文件流程（create→pipeline→ACK→close）", "掌握常用 HDFS Shell 命令（-ls/-mkdir/-put/-get/-cat/-rm -r/-setrep/-getmerge/-test）"], "4": ["掌握 HBase 与谷歌 BigTable 底层对应关系（HDFS/MR/ZooKeeper）", "掌握 HBase 与传统关系数据库 6 大维度对比（数据类型、操作、存储、索引、维护、扩展）", "掌握 HBase 6 种访问接口（Java API、Shell、Thrift、REST、Pig、Hive）", "熟练掌握 HBase 四维坐标：[行键, 列族, 列限定符, 时间戳]", "理解 HBase 概念视图（稀疏大表）与物理视图（按列族存储且不存空值）的区别", "对比面向行存储（NSM）与面向列存储（DSM）的优缺点与适用场景", "掌握表与 Region 的自动分裂机制及三层定位结构（ZK → -ROOT- → .META. → 用户表，2³⁴）", "掌握 RegionServer、Store（MemStore + StoreFile/HFile）、flushcache()、compact() 工作流程", "理解 HLog（WAL 预写日志）的作用及多 Region 共用单一 HLog 的优缺点", "掌握 HBase Shell 常用命令（create/list/put/get/scan/alter/disable/drop）及 Java API 关键类"], "5": ["理解 Web 2.0 时代关系数据库面临的三大瓶颈及三大“鸡肋”特性", "掌握 NoSQL 与关系数据库的 11 项核心对比指标（表5-1）", "掌握 NoSQL 四大类型（键值、列族、文档、图）的数据模型、代表产品及适用场景", "熟练掌握 CAP 理论三选二权衡：CA、CP、AP 的代表数据库产品", "掌握 ACID 四性与 BASE 三要素（基本可用、软状态、最终一致性）对比", "掌握最终一致性的 5 种分类（因果、读己之所写、会话、单调读、单调写）与不一致窗口", "了解 NewSQL 核心特点（关系模型 + SQL + 横向扩展）及 Google Spanner 等代表产品"], "6": ["理解云计算与云数据库的关系，掌握云数据库 7 大特性", "了解传统自建数据库与云数据库（如腾讯云数据库）的成本与可用性对比", "掌握云数据库与其他数据库的关系（无专属数据模型，底层可用 MySQL 或 NoSQL）", "熟悉主流云数据库代表产品：Amazon（DynamoDB/SimpleDB/RDS）、Google Cloud SQL、SQL Azure", "掌握阿里 UMP 系统 4 大依赖组件（Mnesia、RabbitMQ、ZooKeeper、LVS）及各服务器角色", "理解 ZooKeeper 在 UMP 中的 3 大作用（全局配置、分布式锁选总管、监控实例）", "掌握 UMP 读写分离中的 300ms 强制读主库机制", "掌握 UMP 两种资源隔离方式（Cgroup 限制进程 / Proxy 限制 QPS）及 4 大安全机制"], "7": ["理解 2005 年后摩尔定律渐失效推动分布式并行编程兴起", "掌握 MapReduce 核心理念“计算向数据靠拢”（移动计算比移动数据更经济）", "熟记 Map 与 Reduce 函数的输入输出签名（表7-1）", "掌握 MapReduce 完整执行阶段：InputFormat → InputSplit（逻辑切分）→ RR → Map → Shuffle → Reduce → OutputFormat", "熟练掌握 Map 端 Shuffle 4 步：执行Map、写缓存(100MB)、溢写(0.8/分区/排序/Combiner)、文件归并", "熟练掌握 Reduce 端 Shuffle 3 步：领取 Fetch、多轮归并(io.sort.factor=10)、输入 Reduce", "理解 Combiner 的作用与使用限制（SUM/MAX 可用，AVG 不可直接用）", "掌握 WordCount 完整执行流程、Java 代码结构及打包运行命令"], "8": ["掌握 Hadoop 1.0 的 7 大局限及 Hadoop 2.0 对应改进方案（表8-1 / 表8-2）", "掌握 HDFS HA（Active + Standby 热备、共享存储、ZooKeeper 防脑裂）架构", "掌握 HDFS 联邦核心概念（多独立 NN、块池 Block Pool、客户端挂载表）", "严格区分 HDFS HA（解决单点故障）与 HDFS 联邦（解决扩展/性能/隔离，不解决单点故障）", "掌握 MapReduce 1.0 四大缺陷（单点故障、JobTracker过重、内存溢出、Slot槽浪费）", "掌握 YARN “放权”设计思路及三大组件（RM、AM、NM）与 Container 容器", "熟练掌握 YARN 执行 MapReduce 程序的 8 步工作流程及“一个集群多个框架”目标", "掌握生态新组件 Pig（ETL脚本）、Tez（DAG计算框架）、Kafka（数据交换枢纽）"]};
+const MINDMAPS = {"1": {"root": "第1章 大数据概述", "branches": [{"name": "大数据时代", "children": ["三次信息化浪潮 (1980/1995/2010)", "三大技术支撑 (存储/CPU/网络)", "数据产生 3 阶段 (运营/UGC/感知)"]}, {"name": "5V 核心特征", "children": ["Volume 数据量大 (ZB时代)", "Variety 类型繁多 (90%非结构化)", "Velocity 处理速度快 (秒级响应)", "Value 价值密度低", "Veracity 真实性"]}, {"name": "大数据的影响", "children": ["第4范式：数据密集型科学", "全样而非抽样", "效率而非精确", "相关而非因果"]}, {"name": "计算模式与生态", "children": ["批处理 (MR/Spark) · 流计算 (Flink/Storm)", "图计算 (Pregel/GraphX) · 查询 (Hive/Impala)", "云计算 (IaaS/PaaS/SaaS)", "物联网 (感知/网络/处理/应用)"]}]}, "2": {"root": "第2章 Hadoop 架构", "branches": [{"name": "概述与特性", "children": ["源于 Nutch / 模仿 GFS+MR", "7大特性：高可靠/高效/可扩展/容错/低成本", "演进：1.0 → 2.0(YARN) → 3.0(JDK1.8)"]}, {"name": "生态系统", "children": ["存储与协作：HDFS / HBase / ZooKeeper", "调度与计算：YARN / MapReduce", "数仓与挖掘：Hive / Pig / Mahout", "采集与运维：Flume / Sqoop / Ambari"]}, {"name": "伪分布式部署", "children": ["创建 hadoop 用户 + SSH 免密", "JDK 1.8 环境配置 (~/.bashrc)", "core-site.xml (9000) & hdfs-site.xml (rep=1)", "格式化 → start-dfs.sh → jps → :9870"]}]}, "3": {"root": "第3章 分布式文件系统 HDFS", "branches": [{"name": "目标与局限", "children": ["优势：廉价硬件/流式读/大数据集/一次写多次读", "局限：不适合低延迟", "局限：海量小文件耗 NameNode 内存", "局限：不支持多写者与随机修改"]}, {"name": "核心概念", "children": ["Block 块 (教材64MB / 新版128MB)", "NameNode (FsImage + EditLog + 安全模式)", "DataNode (存数据块 + 心跳汇报)", "SecondaryNN (合并日志 + 检查点，非热备)"]}, {"name": "存储与容错", "children": ["3副本机架感知 (本地/异机架/同机架)", "4KB 流水线复制", "容错：NFS备份 / 心跳重复制 / MD5校验"]}, {"name": "读写流程与实践", "children": ["读：open → getBlockLocations → 就近读 → close", "写：create → 管道写 → ACK逆流 → complete", "Shell 命令：-ls/-put/-get/-rm/-setrep"]}]}, "4": {"root": "第4章 分布式数据库 HBase", "branches": [{"name": "技术定位", "children": ["BigTable 开源实现 (HDFS/MR/ZK)", "对比关系库：字节数组/列族/多版本/无事务", "6种接口：Java/Shell/Thrift/REST/Pig/Hive"]}, {"name": "数据模型", "children": ["四维坐标：[Row Key, CF, Qualifier, TS]", "概念视图(稀疏) vs 物理视图(不存空值)", "行存储 NSM vs 列存储 DSM"]}, {"name": "实现原理", "children": ["Region 分区 (100~200MB 自动分裂)", "三层定位：ZK → -ROOT- → .META. → 用户表", "寻址容量：2¹⁷ × 2¹⁷ = 2³⁴ Region"]}, {"name": "运行机制", "children": ["Store = MemStore + StoreFile (HFile)", "flushcache() 刷写 + compact() 合并", "HLog (WAL预写日志，每RS共享一个)"]}]}, "5": {"root": "第5章 NoSQL 数据库", "branches": [{"name": "兴起原因", "children": ["Web 2.0：海量/高并发/高扩展", "关系库鸡肋：严格事务/实时性/复杂Join"]}, {"name": "四大类型", "children": ["键值库：Redis / Memcached", "列族库：HBase / Cassandra", "文档库：MongoDB / CouchDB", "图数据库：Neo4j / OrientDB"]}, {"name": "三大基石", "children": ["CAP 三选二：CA / CP / AP", "BASE：基本可用 / 软状态 / 最终一致", "5种最终一致：因果/读己之所写/会话/单调读/单调写"]}, {"name": "NewSQL 演进", "children": ["关系模型 + SQL + ACID + 横向扩展", "代表：Google Spanner / VoltDB", "OldSQL / NoSQL / NewSQL 三足鼎立"]}]}, "6": {"root": "第6章 云数据库", "branches": [{"name": "概述与特性", "children": ["SaaS 服务化 / 无专属数据模型", "7大特性：弹性/高可用/低成本/易用/高性能/免维护/安全", "对比自建：腾讯云每元 QPS 提升 346%"]}, {"name": "主流产品", "children": ["Amazon：SimpleDB / DynamoDB / RDS", "Google Cloud SQL (基于 MySQL)", "Microsoft SQL Azure (3~5台 VM + Fabric)"]}, {"name": "阿里 UMP 架构", "children": ["依赖：Mnesia / RabbitMQ / ZooKeeper / LVS", "角色：Controller / Proxy / Agent / 愚公系统", "读写分离：300ms 强制读主库", "隔离：Cgroup(多实例) / Proxy限QPS(多用户)"]}]}, "7": {"root": "第7章 MapReduce", "branches": [{"name": "核心模型", "children": ["计算向数据靠拢 (本地计算)", "Map：⟨k1,v1⟩ → List(⟨k2,v2⟩)", "Reduce：⟨k2,List(v2)⟩ → ⟨k3,v3⟩"]}, {"name": "执行阶段", "children": ["InputFormat → InputSplit(逻辑切分) → RR", "Map (中间结果存本地磁盘)", "Shuffle (核心：分区/排序/合并/归并)", "Reduce → OutputFormat (写回 HDFS)"]}, {"name": "Shuffle 详解", "children": ["Map端：100MB缓存 / 0.8溢写 / hash mod R", "Combiner：SUM/MAX可用，AVG不可直接用", "Reduce端：Fetch领取 / io.sort.factor=10 归并"]}, {"name": "应用与实践", "children": ["WordCount (TokenizerMapper/IntSumReducer)", "关系代数：选择/投影/集合/自然连接", "矩阵-向量乘法 & 两阶段矩阵乘法"]}]}, "8": {"root": "第8章 Hadoop 再探讨", "branches": [{"name": "HDFS 2.0 革新", "children": ["HDFS HA：Active/Standby 热备 + ZK 防脑裂", "HDFS 联邦：多独立 NN + 块池 + 挂载表", "联邦解决扩展/性能/隔离，不解决单点故障"]}, {"name": "YARN 资源调度", "children": ["解决 MR1 缺陷：JobTracker过重/Slot浪费", "放权三大组件：RM + AM + NM", "动态 Container 容器代替静态 Slot", "目标：一个集群多个框架"]}, {"name": "生态新组件", "children": ["Pig：类 SQL 脚本 (ETL加工)", "Tez：DAG 有向无环图 (优化 Hive)", "Kafka：分布式消息系统 (数据交换枢纽)"]}]}};
+const ACRONYMS = [{"ch": 1, "abbr": "PC", "full": "Personal Computer", "cn": "个人计算机"}, {"ch": 1, "abbr": "IOPS", "full": "Input/Output Operations Per Second", "cn": "每秒读写次数"}, {"ch": 1, "abbr": "IDC", "full": "International Data Corporation", "cn": "互联网数据中心"}, {"ch": 1, "abbr": "OLAP", "full": "On-Line Analytical Processing", "cn": "联机分析处理"}, {"ch": 1, "abbr": "ETL", "full": "Extract, Transform, Load", "cn": "数据抽取、转换与加载"}, {"ch": 1, "abbr": "IaaS", "full": "Infrastructure as a Service", "cn": "基础设施即服务"}, {"ch": 1, "abbr": "PaaS", "full": "Platform as a Service", "cn": "平台即服务"}, {"ch": 1, "abbr": "SaaS", "full": "Software as a Service", "cn": "软件即服务"}, {"ch": 1, "abbr": "IoT", "full": "Internet of Things", "cn": "物联网"}, {"ch": 1, "abbr": "RFID", "full": "Radio Frequency Identification", "cn": "射频识别技术"}, {"ch": 1, "abbr": "GFS", "full": "Google File System", "cn": "谷歌分布式文件系统"}, {"ch": 2, "abbr": "HDFS", "full": "Hadoop Distributed File System", "cn": "Hadoop 分布式文件系统"}, {"ch": 2, "abbr": "YARN", "full": "Yet Another Resource Negotiator", "cn": "新一代集群资源调度管理框架"}, {"ch": 2, "abbr": "SSH", "full": "Secure Shell", "cn": "安全外壳协议（远程登录）"}, {"ch": 2, "abbr": "JDK", "full": "Java Development Kit", "cn": "Java 开发工具包"}, {"ch": 2, "abbr": "JDBC", "full": "Java Database Connectivity", "cn": "Java 数据库连接"}, {"ch": 2, "abbr": "POSIX", "full": "Portable Operating System Interface", "cn": "可移植操作系统接口"}, {"ch": 3, "abbr": "DFS", "full": "Distributed File System", "cn": "分布式文件系统"}, {"ch": 3, "abbr": "JVM", "full": "Java Virtual Machine", "cn": "Java 虚拟机"}, {"ch": 3, "abbr": "RPC", "full": "Remote Procedure Call", "cn": "远程过程调用"}, {"ch": 3, "abbr": "NFS", "full": "Network File System", "cn": "网络文件系统"}, {"ch": 3, "abbr": "ACK", "full": "Acknowledgement", "cn": "确认包"}, {"ch": 3, "abbr": "CRC", "full": "Cyclic Redundancy Check", "cn": "循环冗余校验"}, {"ch": 3, "abbr": "API", "full": "Application Programming Interface", "cn": "应用程序编程接口"}, {"ch": 4, "abbr": "RDBMS", "full": "Relational Database Management System", "cn": "关系数据库管理系统"}, {"ch": 4, "abbr": "NSM", "full": "N-ary Storage Model", "cn": "行存储模型"}, {"ch": 4, "abbr": "DSM", "full": "Decomposition Storage Model", "cn": "列存储模型"}, {"ch": 4, "abbr": "DDL", "full": "Data Definition Language", "cn": "数据定义语言"}, {"ch": 4, "abbr": "DML", "full": "Data Manipulation Language", "cn": "数据操作语言"}, {"ch": 4, "abbr": "WAL", "full": "Write Ahead Log", "cn": "预写式日志（对应 HLog）"}, {"ch": 4, "abbr": "REST", "full": "Representational State Transfer", "cn": "表述性状态转移（HTTP API）"}, {"ch": 5, "abbr": "NoSQL", "full": "Not Only SQL", "cn": "非关系型数据库"}, {"ch": 5, "abbr": "SQL", "full": "Structured Query Language", "cn": "结构化查询语言"}, {"ch": 5, "abbr": "ACID", "full": "Atomicity, Consistency, Isolation, Durability", "cn": "原子性、一致性、隔离性、持久性"}, {"ch": 5, "abbr": "CAP", "full": "Consistency, Availability, Partition Tolerance", "cn": "一致性、可用性、分区容忍性"}, {"ch": 5, "abbr": "BASE", "full": "Basically Available, Soft-state, Eventual Consistency", "cn": "基本可用、软状态、最终一致性"}, {"ch": 5, "abbr": "OLTP", "full": "On-Line Transaction Processing", "cn": "联机事务处理"}, {"ch": 5, "abbr": "JSON", "full": "JavaScript Object Notation", "cn": "轻量级数据交换格式"}, {"ch": 5, "abbr": "BSON", "full": "Binary JSON", "cn": "二进制 JSON 格式"}, {"ch": 6, "abbr": "UMP", "full": "Unified MySQL Platform", "cn": "阿里巴巴统一 MySQL 云数据库平台"}, {"ch": 6, "abbr": "RDS", "full": "Relational Database Service", "cn": "关系型数据库服务"}, {"ch": 6, "abbr": "QPS", "full": "Queries Per Second", "cn": "每秒查询率"}, {"ch": 6, "abbr": "LVS", "full": "Linux Virtual Server", "cn": "Linux 虚拟服务器（负载均衡）"}, {"ch": 6, "abbr": "VM", "full": "Virtual Machine", "cn": "虚拟机"}, {"ch": 6, "abbr": "SSL", "full": "Secure Sockets Layer", "cn": "安全套接层协议"}, {"ch": 6, "abbr": "MPP", "full": "Massively Parallel Processing", "cn": "大规模并行处理"}, {"ch": 7, "abbr": "MR", "full": "MapReduce", "cn": "分布式并行计算编程模型"}, {"ch": 7, "abbr": "RR", "full": "RecordReader", "cn": "记录读取器"}, {"ch": 7, "abbr": "JAR", "full": "Java Archive", "cn": "Java 归档打包文件"}, {"ch": 7, "abbr": "IO", "full": "Input / Output", "cn": "输入 / 输出"}, {"ch": 8, "abbr": "HA", "full": "High Availability", "cn": "高可用性"}, {"ch": 8, "abbr": "QJM", "full": "Quorum Journal Manager", "cn": "仲裁日志管理器"}, {"ch": 8, "abbr": "RM", "full": "ResourceManager", "cn": "YARN 全局资源管理器"}, {"ch": 8, "abbr": "AM", "full": "ApplicationMaster", "cn": "YARN 应用程序管理器（单作业）"}, {"ch": 8, "abbr": "NM", "full": "NodeManager", "cn": "YARN 单节点代理管理器"}, {"ch": 8, "abbr": "DAG", "full": "Directed Acyclic Graph", "cn": "有向无环图"}];
+
+const films=[
+['BV1QG41157xA','理解大数据的 5V 特征','围绕 5V 特征，思考数据的真实性会怎样影响最终分析结论。'],
+['BV1eZ4y1k7LZ','Ubuntu 安装与 Hadoop 伪分布式配置','留意单机模式和伪分布式模式的区别，以及如何验证服务已启动。'],
+['BV1xrFZecE7q','海量数据怎么存？HDFS 原理与架构','跟随一次文件读取，区分名称节点和数据节点各自的工作。'],
+['BV1RQrLYmE1c','15 分钟学完 HBase 原理与架构分析','从行键出发，追踪客户端如何定位 Region 并访问数据。'],
+['BV1mN4y1c7jn','NoSQL 数据库的 CAP 和 BASE 理论解释','网络分区发生时，系统如何在一致性和可用性之间选择？'],
+['BV1d341117kX','15 分钟学会如何配置和使用 MySQL 云数据库','关注实例选择、网络连接和账号权限三个环节。'],
+['BV1RPEazyEg1','《动画数据》MapReduce 工作原理动画总结','用词频统计追踪一个键在映射、分组与归约中的变化。'],
+['BV1Pa4y1t7nf','Hadoop 核心组件系列 · YARN 工作流程详解','梳理从提交应用到申请容器、启动任务的调度顺序。']]
+function art(id=0){
+let big=!id,h=[218,215,164,257,28,195,222,162,264][id],c=(l,s=94)=>`hsl(${h},${s}%,${l}%)`,u=k=>`url(#g${id}${k})`,repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+let defs=[['#fff',c(84),c(65)],[c(78),c(59),c(42)],[c(55),c(40),c(70)],['#fff',c(93),c(80)],[c(76),c(51),c(45)]].map((a,k)=>`<linearGradient id="g${id}${k}" x2="90%" y2="${k%3?'20':'68'}%">${a.map((v,i)=>`<stop offset="${i*.5}" stop-color="${v}"/>`).join('')}</linearGradient>`).join('')
+function cube(x,y,w,d,t=0,alpha=1){
+let r=w*.51
+return `<g transform="translate(${x} ${y})" opacity="${alpha}" stroke="#fff" stroke-width="${big?1.2:1.6}" stroke-linejoin="round"><path fill="${u(t===3?0:1)}" d="M${-w} 0L0 ${r}v${d}L${-w} ${d}Z"/><path fill="${u(t===3?1:2)}" d="M0 ${r}L${w} 0v${d}L0 ${r+d}Z"/><path fill="${u(t)}" d="M${-w} 0L0 ${-r} ${w} 0 0 ${r}Z"/></g>`
+}
+function disk(y){return `<path fill="${u(1)}" stroke="white" stroke-width="2" d="M-43 ${y}v18a43 19 0 0 0 86 0v-18"/><ellipse cy="${y}" rx="43" ry="19" fill="${u(0)}" stroke="white" stroke-width="2"/><circle cx="24" cy="${y+21}" r="2.5" fill="white"/>`}
+let s=''
+if(big){
+s+=`<defs><pattern id="mesh" width="94" height="48" patternUnits="userSpaceOnUse"><path d="M0 0L94 48M0 48L94 0" stroke="#79abf7" stroke-width=".65" opacity=".35"/><circle cx="47" cy="24" r="1.6" fill="#8dbbff"/></pattern><radialGradient id="fade"><stop offset=".4" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="fog"><rect x="-440" y="-250" width="880" height="560" fill="url(#fade)"/></mask></defs><rect x="-440" y="-250" width="880" height="560" fill="url(#mesh)" mask="url(#fog)"/>`
+for(let a of [-1,1])for(let b of [-1,1]){
+s+=`<g transform="translate(0 58) scale(${a} ${b})">`+repeat(6,i=>{
+let x=145+i*21,y=16+i*15,z=46+i*7
+return `<path d="M60 ${y-42}L${x} ${y}h${z}l95 48" stroke="${i%2?'white':'#74adff'}" stroke-width="1.4" fill="none"/><circle cx="${x+z}" cy="${y}" r="3.5" stroke="white" fill="#5396ff"/>`})+'</g>'}
+s+=`<ellipse cy="107" rx="147" ry="68" fill="#387bff" opacity=".35" style="filter:blur(23px)"/>`
+for(let [x,y,w] of [[-225,10,33],[205,-37,40],[235,91,23],[-143,126,20],[-131,-110,14],[145,-145,11],[-296,84,9],[302,-73,12]]){
+s+=`<path d="M${x} ${y-63}v140" stroke="#73aaff" stroke-dasharray="3 4"/>`+cube(x,y+w*1.7,w,4,3,.65)+cube(x,y,w,w,0,.85)}
+s+=cube(0,77,158,20,3)+cube(0,58,145,14,4)+cube(0,37,145,15,0,.88)
+s+=repeat(15,i=>`<path d="M${(i-7)*14} 93v-112" stroke="white" stroke-width="2" stroke-dasharray="3 7"/>`)
+s+=cube(0,6,137,20,4,.94)+cube(0,-9,137,14,3,.92)
+s+=cube(0,-32,109,23,0,.65)
+for(let n=0;n<=4;n++)for(let i=0;i<3;i++){let j=n-i;if(j>=0&&j<3)s+=cube((i-j)*34,-105+n*17.4,32,59,0,.95)}
+s+=cube(0,-78,103,51,3,.19)+`<path d="M-103 -78L0 -131 103 -78 0 -25Z M0 -25v51" fill="none" stroke="white" stroke-width="2"/>`
+s+=repeat(37,i=>`<circle cx="${Math.sin(i*7)*173}" cy="${-55+Math.cos(i*17)*128}" r="${i%3+1}" fill="${i%2?'white':'#629fff'}"/>`)
+}else{
+s=`<ellipse cy="34" rx="40" ry="9" fill="${c(62)}" opacity=".24" style="filter:blur(5px)"/>`
+s+=[null,()=>cube(0,15,51,9,3)+cube(-27,0,12,19)+cube(-6,-10,12,29)+cube(15,-25,12,44)+cube(34,-9,10,18,3),
+()=>cube(0,17,48,13,0)+cube(0,-2,48,13,0)+cube(0,-21,48,13,3),
+()=>`<path fill="${u(1)}" d="M-48 27V-27Q-48-32-42-32H-16L-5-20H38V30Z"/>`+cube(4,-9,32,26,3)+`<path fill="${u(0)}" stroke="white" d="M-48 32L-38-8H50L39 32Z"/>`,
+()=>disk(10)+disk(-9)+disk(-28),
+()=>cube(-24,0,23,24)+cube(24,0,23,24)+cube(0,14,23,24,3)+cube(0,-21,23,24),
+()=>`<path fill="${u(1)}" d="M-29 29a20 20 0 0 1-3-40A30 30 0 0 1 26-6A18 18 0 0 1 29 29Z"/><path fill="${u(0)}" d="M-23 23a17 17 0 0 1-2-34A25 25 0 0 1 24-6A15 15 0 0 1 28 23Z"/>`,
+()=>`<path d="M-31 12L0-21 31 12H-31" fill="none" stroke="${c(55)}" stroke-width="4"/>`+cube(0,-29,17,18)+cube(-31,7,17,18)+cube(31,7,17,18),
+()=>cube(0,10,48,16)+cube(0,-23,29,26,3)+cube(0,-29,19,8)][id]()
+}
+return `<svg aria-hidden="true" class="${big?'art':'mini'}" viewBox="${big?'-405 -220 810 440':'-64 -57 128 114'}"><defs>${defs}</defs>${s}</svg>`
+}
+const data=`大数据概述|大数据|认识大数据的特征、应用与计算模式|需求分析|校园每天产生数百万条刷卡记录，怎样发现食堂高峰？|5V 核心特征:规模大（Volume）、类型多（Variety）、产生和处理速度快（Velocity）、价值密度低（Value）以及真实性（Veracity）。数据准确可靠，才能避免分析偏差。|数据生命周期:先采集并校验时间和位置，再去重、存储、分组分析，最后用图表解释结果。重复上传会让客流被高估。|计算模式:历史数据可按批次统一处理。持续到达的事件可按时间窗口做流计算。选择取决于允许的延迟。|物联网与云计算:传感器提供数据来源，云平台提供可按需分配的计算和存储资源，大数据技术从记录中提取规律。|按食堂和五分钟时间窗统计刷卡次数。用上周数据做备餐计划可跑批处理，实时拥挤提醒则要持续更新窗口。|哪种任务更适合流计算？|年度客流报表|即时拥挤预警|1|即时预警需要在新事件到达后快速更新结果。
+大数据处理架构 Hadoop|Hadoop|理解 Hadoop 生态与集群协作机制|架构拆解|一台机器存不下整年的日志，集群怎样分工？|横向扩展:把文件和计算分散到多台普通服务器。加入节点可以扩充容量，也带来网络传输和故障处理成本。|生态分工:HDFS 保存文件，YARN 分配集群资源，MapReduce 负责并行批处理。三者分别回答存在哪、谁来跑、怎么算。|数据本地性:调度器尽可能把任务安排到拥有输入块的节点，减少跨机器搬运。资源不足时也会在其他节点执行。|部署模式:本地模式便于验证程序，伪分布式在单机启动独立服务，完全分布式让多台机器协作。|先将日志写入 HDFS，再提交按日期统计的作业。YARN 分配容器，MapReduce 并行读取各块，结果回写 HDFS。|哪个组件负责分配集群资源？|YARN|HDFS|0|文件存储由 HDFS 负责，YARN 协调 CPU 和内存等资源。
+分布式文件系统 HDFS|HDFS|掌握文件分块、副本机制与读写流程|可靠存储|一个 300 MiB 的文件怎样分布在多台机器上？|块与副本:假设块大小为 128 MiB，文件分为 128、128、44 MiB 三块。最后一块只占实际数据空间。|角色分工:NameNode 管理目录、权限和块位置等元数据。DataNode 存储块内容，通过心跳和块报告汇报状态。|读写路径:读取时客户端查询块位置，直接向合适的 DataNode 取数据。写入时数据沿副本管线传递，确认反向返回。|故障恢复:节点失联后，系统从存活的副本补齐缺失副本。跨机架放置可降低同一机架断电的影响。|按 128 MiB 分成三块，每块保留三个副本时共九份块数据，约占 900 MiB，忽略校验和与元数据开销。|客户端主要从哪里读取块内容？|NameNode|DataNode|1|NameNode 提供位置，客户端直接连接 DataNode 读取文件内容。
+分布式数据库 HBase|HBase|探索列族、行键设计与读写机制|数据建模|怎样快速查出某个设备最近十条记录？|数据模型:行键标识一行，列由列族和限定符组成。时间戳区分同一单元格的多个版本，稀疏行可以只写需要的列。|Region 分区:表按行键范围切分为 Region，由 RegionServer 提供读写服务。连续增长的行键容易让新写入集中到少数分区。|写入路径:常规写入先记预写日志 WAL，再更新内存中的 MemStore，达到阈值后刷成 HDFS 上的 HFile。|读取与合并:Get 按行键读取，Scan 遍历范围。读取时合并内存与磁盘中的版本，后台压缩合并可减少文件数量。|用设备编号加定长反向时间戳作为行键。同一设备的记录相邻且新记录在前，按设备前缀扫描并限制十行。|哪个操作适合读取一段连续行键？|Scan|Get|0|Scan 支持范围遍历，Get 用于定位指定行。
+NoSQL 数据库|NoSQL|比较四类数据模型与一致性取舍|技术选型|购物车、商品详情和好友关系适合用同一种模型吗？|键值与文档:键值模型适合凭唯一标识直接取值。文档模型把不同属性组织为嵌套对象，便于保存字段差异大的商品。|列族与图:列族模型适合按行键组织大量稀疏记录。图模型以顶点和边表示关系，适合多跳路径查询。|CAP 定理:发生网络分区时，分布式系统无法同时保证线性一致性和每个非故障节点上的请求都能获得有效响应。|BASE 与 NewSQL:BASE 允许软状态并追求最终一致。NewSQL 尝试兼顾关系模型、事务保证和横向扩展能力。|按用户编号取购物车可用键值存储，属性多变的商品可用文档数据库，多层好友推荐可用图数据库。实际选型还要考虑事务边界。|查询朋友的朋友，哪类模型更直观？|键值模型|图模型|1|图中的边能直接表达好友关系，沿两条边遍历即可寻找候选人。
+云数据库|云数据库|了解云端数据库服务与弹性架构|服务规划|选课高峰读请求突然增加，如何缓解压力？|托管服务:云平台负责约定范围内的实例维护、监控和备份，用户仍需设计表、配置访问权限并验证恢复能力。|产品选择:关系型服务适合事务和关联查询，云端键值或表格服务适合按键访问。先明确数据模型，再看容量与延迟。|系统架构:接入层负责路由请求，计算层执行查询，存储层维护数据。不同产品可能将计算和存储分离以独立扩展。|弹性与可用性:只读副本可以分担查询，主备切换用于恢复服务。异步复制会产生延迟，新增副本无法消除写冲突。|把课程介绍等允许短暂延迟的查询分流到只读副本。余量扣减走主库事务并检查剩余名额，避免超选。|增加只读副本主要改善什么？|查询吞吐量|单笔写事务的原子性|0|读请求可以分摊到多个副本，事务原子性依赖数据库事务机制。
+MapReduce|MapReduce|追踪键值对流转，实践并行词频统计|并行计算|分散在不同机器上的单词怎样汇总为总词频？|Map 映射:输入记录被逐条处理。对文本 blue red blue 分词后输出 (blue,1)、(red,1)、(blue,1)。|Shuffle 分组:分区器决定键发往哪个 Reducer。框架传输、排序并分组，使相同键的值集中到一起。|Reduce 聚合:对每个键对应的值序列求和。求平均值时应传递总和与计数，避免对样本数不同的局部平均值直接取平均。|Combiner 优化:在 Map 端进行可选的局部聚合，减少网络传输。程序在它不执行或执行多次时都应得到正确结果。|两行输入分别为 blue red 和 blue blue。映射得到四对记录，分组后 blue 对应 [1,1,1]，red 对应 [1]，最终输出 blue 3 和 red 1。|相同键的记录在哪一步聚到一起？|Map|Shuffle|1|Shuffle 通过分区、传输、排序和分组把相同键交给同一 Reducer。
+Hadoop 再探讨|Hadoop 2.0|理解 HDFS 高可用与 YARN 资源调度|架构优化|怎样避免单个主节点故障让整个文件系统停摆？|架构演进:早期 JobTracker 同时管理资源和作业进度，容易成为瓶颈。YARN 把全局资源调度和单个应用的管理拆开。|HDFS 高可用:Active NameNode 对外服务，Standby 同步编辑日志并在故障时接管。切换时需要隔离原主节点以防双主。|Federation:多个独立命名空间各有自己的 NameNode 和块池，共享 DataNode。它主要扩展元数据容量，可与高可用机制结合。|YARN 调度:ResourceManager 统筹资源，NodeManager 管理本机容器。每个应用的 ApplicationMaster 申请容器并跟踪任务。|为命名空间配置主备 NameNode 和共享编辑日志，配合故障检测与隔离。数据块副本保护文件内容，主备机制保障元数据服务连续性。|谁负责跟踪单个应用的任务？|ApplicationMaster|ResourceManager|0|ApplicationMaster 协调本应用的执行，ResourceManager 负责整个集群的资源分配。`.split('\n').map(x=>x.split('|'))
+const rel=[[0,1,'需求驱动','当数据量超过单机处理能力时，可将存储和计算分配给集群。'],[1,2,'文件存储','Hadoop 通过 HDFS 把大文件切块并分散到多个节点。'],[2,3,'底层支撑','HBase 把 HFile 等文件保存在 HDFS 上，对外提供按行键访问的接口。'],[3,4,'实例归类','HBase 属于 NoSQL 中的列族数据库，按行键范围组织数据。'],[4,5,'模型与服务','NoSQL 描述数据模型，云数据库描述服务方式。云上既能提供关系型服务，也能提供 NoSQL 服务。'],[2,6,'输入与输出','MapReduce 可以从 HDFS 读取输入，将处理结果再写回文件系统。'],[6,7,'资源调度','在 Hadoop 2.x 中，MapReduce 应用可以向 YARN 申请容器来执行任务。'],[7,2,'可用性提升','主备 NameNode 降低元数据服务中断的风险，Federation 分散命名空间负载。']]
+const book=[[["1.1 大数据时代", 2, "存储、计算和网络成本下降后，数据来源从业务系统扩展到用户发布的内容和传感器自动采集的记录。"], ["1.2 大数据的概念", 8, "用 5V 识别问题。规模决定容量，类型影响建模，速度影响处理时限，低价值密度意味着需要筛选，真实性要求关注数据质量与去噪。"], ["1.3 大数据的影响", 10, "从样本推断到分析更多记录，研究者可以更快发现相关性。解释因果仍需控制混杂因素。"], ["1.4 大数据的应用", 15, "以零售为例，把交易时间与商品类别关联，可以估算补货时点。分析前应先确认退货是否计入销量。"], ["1.5 大数据关键技术", 16, "从采集、传输到存储、分析和结果展示，每一步都可能影响数据质量。可用记录数和时间戳追踪缺失。"], ["1.6 大数据计算模式", 17, "批处理面向历史集合，流计算处理持续输入，图计算关注连接关系，查询分析用于回答临时问题。"], ["1.7 大数据产业", 18, "围绕一次数据分析，区分提供基础设施、提供数据处理工具以及把分析结果用于行业决策的参与者。"], ["1.8 大数据与云计算、物联网", 19, "物联网负责感知与连接，云计算按需提供资源，大数据分析提取规律。三者可以协作，也可分别使用。"], ["1.9 本章小结", 28, ""], ["1.10 习题", 28, ""]], [["2.1 概述", 29, "Hadoop 把任务分给多台机器，通过冗余和重新执行应对故障。比较版本时应留意资源管理方式的变化。"], ["2.2 Hadoop生态系统", 31, "Flume 采集日志，Sqoop 面向关系库与 Hadoop 间的数据交换，ZooKeeper 协调分布式服务，Ambari 支持集群管理。"], ["2.3 Hadoop的安装与使用", 34, "单机模式便于调试。伪分布式模式在一台机器上启动多个进程，可通过查看进程和读写测试文件验证配置。"], ["2.4 本章小结", 40, ""], ["2.5 习题", 40, ""], ["实验1  Linux 与 Hadoop 操作", 40, "比较本地文件系统和 HDFS 中的目录，记录同一文件上传前后的路径。"]], [["3.1 分布式文件系统", 46, "集群把多个节点的磁盘组织为一个文件系统。客户端看到统一路径，底层负责定位文件分块。"], ["3.2 HDFS简介", 48, "HDFS 偏向大文件的顺序读写和高吞吐。大量小文件会给名称节点带来额外元数据负担。"], ["3.3 HDFS的相关概念", 49, "名称节点维护文件到块的映射。第二名称节点定期合并镜像和编辑日志以生成检查点，不能直接充当热备。"], ["3.4 HDFS体系结构", 52, "客户端向名称节点查询元数据，向数据节点传输内容。画架构图时应分别标出控制请求和文件数据。"], ["3.5 HDFS的存储原理", 54, "跨机架放置副本用于降低相关故障的影响。校验和发现损坏后，客户端可以尝试其他副本。"], ["3.6 HDFS的数据读写过程", 57, "读文件时先查位置，再就近取块。写文件时客户端把数据送入复制管线，确认沿相反方向返回。"], ["3.7 HDFS编程实践", 59, "用 hdfs dfs -ls / 查看目录，配合 Web 页面观察块信息。Java 程序可通过 FileSystem 读写路径。"], ["3.8 本章小结", 64, ""], ["3.9 习题", 65, ""], ["实验2  HDFS 文件操作", 65, "练习上传、下载和查看文件属性，说明遇到同名文件时如何避免覆盖。"]], [["4.1 概述", 67, "HBase 借鉴 BigTable，按行键组织稀疏表。设计表之前先明确常用查询需要哪些行和列。"], ["4.2 HBase访问接口", 69, "Shell 适合交互检查，Java API 适合程序访问。其他语言还可通过 Thrift 或 REST 网关接入。"], ["4.3 HBase数据模型", 70, "行键、列族、列限定符和时间戳共同定位一个单元格版本。不同的行可以包含不同的列。"], ["4.4 HBase的实现原理", 75, "Region 按行键范围划分。客户端查询元数据确定目标 RegionServer，再向它发起请求。"], ["4.5 HBase运行机制", 78, "RegionServer 写入预写日志和内存，随后刷盘。教材中的 HLog 承担故障恢复时重放写操作的职责。"], ["4.6 HBase编程实践", 82, "用 put 写入一条成绩，先用 get 验证指定学生，再用 scan 比较范围结果。注意列族和限定符的分隔方式。"], ["4.7 本章小结", 95, ""], ["4.8 习题", 95, ""], ["实验3  HBase 数据操作", 96, "用学生、课程和选课记录设计表结构，验证按学号读取成绩的结果。"]], [["5.1 NoSQL简介", 98, "NoSQL 通常指一组区别于传统关系模型的数据管理方案。不同系统在事务、查询和扩展方面差异很大。"], ["5.2 NoSQL兴起的原因", 99, "高并发访问、字段频繁变化和海量数据促使开发者重新评估固定表结构与跨表连接的成本。"], ["5.3 NoSQL与关系数据库的比较", 101, "比较同一查询需要的连接次数、冗余量与更新代价。把数据嵌入文档能减少读取次数，也可能增加同步成本。"], ["5.4 NoSQL的四大类型", 102, "按键取值、按行键范围读取、按文档字段检索、沿关系遍历，分别对应键值、列族、文档和图模型。"], ["5.5 NoSQL的三大基石", 105, "CAP 讨论网络分区下的一致性与可用性。BASE 允许中间状态，最终一致性要求停止更新后各副本逐步收敛。"], ["5.6 从NoSQL到NewSQL数据库", 109, "NewSQL 试图在保留 SQL 和事务语义的同时提升扩展能力。选型时要实测跨节点事务的成本。"], ["5.7 本章小结", 111, ""], ["5.8 习题", 111, ""], ["实验4  比较关系数据库与 NoSQL", 111, "以相同的学生成绩数据进行查询和修改，对照不同模型的字段组织方式。"]], [["6.1 云数据库概述", 115, "云数据库把数据库能力作为服务交付。按需申请、弹性调整和托管维护改变了容量规划与运维方式。"], ["6.2 云数据库产品", 120, "对照教材列举的 Amazon、Google 与 Microsoft 产品，分别从数据模型、接口、扩容方式和维护责任比较。"], ["6.3 云数据库系统架构", 123, "教材以阿里巴巴 UMP 为例。Proxy 转发 MySQL 请求，控制服务协调实例管理，监控数据为资源调整提供依据。"], ["6.4 本章小结", 128, ""], ["6.5 习题", 128, ""]], [["7.1 概述", 131, "Map 将输入记录转换为中间键值对。Reduce 处理同一个键的一组值，程序设计的关键是选择分组键。"], ["7.2 MapReduce的工作流程", 133, "Map 端进行分区、排序、溢写和归并。Reduce 端取得自己负责的分区，归并后按键逐组调用归约函数。"], ["7.3 实例分析：WordCount", 138, "WordCount 把每个词映射为一对词和数字 1。试着改变输入文件的切分位置，验证最终词频是否改变。"], ["7.4 MapReduce的具体应用", 141, "做分组聚合时，可以把分组字段作为键。矩阵与向量相乘时，可按结果行号汇总各项乘积。"], ["7.5 MapReduce编程实践", 144, "把 Mapper、Reducer 和作业配置连接起来。运行前确认输入路径和输出目录，结束后核对各分区结果。"], ["7.6 本章小结", 150, ""], ["7.7 习题", 150, ""], ["实验5  MapReduce 编程", 151, "先合并文件并去重，再对数字排序，最后从亲子关系推导祖孙关系。"]], [["8.1 Hadoop的优化与发展", 155, "早期 Hadoop 存在名称节点单点风险和作业管理压力。分别从文件服务与资源管理两条线分析改进。"], ["8.2 HDFS 2.0的新特性", 156, "HA 用主备切换提高连续性，联邦通过独立命名空间和块池分摊负载。两种机制可以同时部署。"], ["8.3 新一代资源管理调度框架YARN", 159, "ResourceManager 分配资源，ApplicationMaster 为应用申请容器，NodeManager 在本机启动并监控执行过程。"], ["8.4 Hadoop生态系统中具有代表性的功能组件", 166, "Pig 用脚本描述数据处理，Tez 用有向无环图组织计算，Kafka 可缓冲突发日志流量，协调生产与消费速度。"], ["8.5 本章小结", 170, ""], ["8.6 习题", 170, ""]]]
+
+// ==================== 全局状态与持久化 ====================
+const $ = s => document.querySelector(s), box = $('dialog'), main = $('main');
+const num = i => String(i + 1).padStart(2, '0');
+const colors = ['#2467ed','#009e87','#8055e2','#ed8028','#0092ce','#2964dc','#009b81','#8055d3'];
+
+const paths = {
+  search: 'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
+  full: 'M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15',
+  arrow: 'M4 12H20M14 6L20 12 14 18',
+  book: 'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
+  grid: 'M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z',
+  list: 'M3 5H5M9 5H21M3 12H5M9 12H21M3 19H5M9 19H21',
+  graph: 'M10 7L6 16M14 7L18 16M8 19H16 M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  close: 'M5 5L19 19M19 5L5 19'
+};
+function icon(k, n = 19) {
+  return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
+}
+$('#tools').innerHTML = `<button title="搜索课程 (Ctrl+K)" onclick="searchCourse()">${icon('search', 20)}</button><span></span><button title="切换全屏" onclick="fullscreen()">${icon('full', 20)}</button>`;
+
+async function fullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    show('全屏展示', '<p class="muted">当前浏览器限制全屏，请使用浏览器的全屏菜单。</p>');
+  }
+}
+
+let state = {
+  view: 'home',
+  list: false,
+  graphTab: 'knowledge', // knowledge | skill | problem | relation | design
+  focusId: 0,
+  hlFilter: 'all',
+  pptCh: 1,
+  pptIdx: 0,
+  pptNotes: false,
+  pptFull: false,
+  knTab: 'checklist', // checklist | mindmap | acronyms
+  knCh: 1,
+  acrCh: 'all',
+  acrQuery: '',
+  expandedBranches: {},
+  quizCh: 'all',
+  quizType: 'all',
+  quizSize: 30,
+  done: [],
+  checked: {},
+  quizAns: {}
+};
+
+try {
+  const d = JSON.parse(localStorage.getItem('zycourse3v1') || '[]');
+  if (Array.isArray(d)) state.done = d;
+  const ex = JSON.parse(localStorage.getItem('zy_integrated_v1') || '{}');
+  if (ex.checked) state.checked = ex.checked;
+  if (ex.quizAns) state.quizAns = ex.quizAns;
+} catch {}
+
+function persist() {
+  try {
+    localStorage.setItem('zycourse3v1', JSON.stringify(state.done));
+    localStorage.setItem('zy_integrated_v1', JSON.stringify({ checked: state.checked, quizAns: state.quizAns }));
+  } catch {}
+}
+
+const totalSlides = CHAPTERS.reduce((s, c) => s + c.slides.length, 0);
+const totalHighlights = CHAPTERS.reduce((s, c) => s + (c.highlights || []).length, 0);
+const totalChecklist = Object.values(CHECKLISTS).reduce((s, a) => s + a.length, 0);
+const mcCount = QUIZ_BANK.filter(q => q.t === 'mc').length;
+const tfCount = QUIZ_BANK.filter(q => q.t === 'tf').length;
+
+const NAV_ITEMS = [
+  ['home', '课程概述', ''],
+  ['graph', '图谱与设计', ''],
+  ['highlights', '课堂重点', totalHighlights],
+  ['ppt', 'PPT 课件', totalSlides],
+  ['knowledge', '清单导图', ''],
+  ['quiz', '随堂测验', QUIZ_BANK.length],
+  ['videos', '课程视频', '']
+];
+
+const all = f => data.map(f).join('');
+const jump = (i, label = data[i][1]) => `<button class="chip" onclick="lesson(${i})">${label}</button>`;
+
+function go(view, chId = null) {
+  state.view = view;
+  if (chId !== null) {
+    if (view === 'ppt') { state.pptCh = chId; state.pptIdx = 0; }
+    if (view === 'knowledge') state.knCh = chId;
+    if (view === 'quiz') { state.quizCh = String(chId); state.quizSize = 50; }
+    if (view === 'highlights') state.hlFilter = String(chId);
+  }
+  render();
+  scrollTo(0, 0);
+}
+
+// ==================== 视频（站内播放 + B站外跳） ====================
+function watchVideo(i) {
+  const [id, title, tip] = films[i];
+  box.style.setProperty('--accent', colors[i]);
+  show(`第 ${num(i)} 章视频 · ${title}`, `
+    <div class="video-box">
+      <iframe src="https://player.bilibili.com/player.html?bvid=${id}&high_quality=1&danmaku=0&autoplay=0" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <p class="muted" style="margin-top:12px">${tip}</p>
+    <div class="actions">
+      <a class="btn" href="https://www.bilibili.com/video/${id}/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a>
+      <button class="btn primary" onclick="lesson(${i})">查看本章讲解 ${icon('arrow')}</button>
+    </div>
+  `);
+}
+function film(i) {
+  const [id, title] = films[i];
+  return `<div class="film" style="--c:${colors[i]}"><button class="film-play" onclick="watchVideo(${i})"><svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M16 12L29 20L16 28Z" fill="white"/></svg><span><small>配套视频 · 站内播放</small><b>${title}</b></span></button><a class="film-ext" href="https://www.bilibili.com/video/${id}/" target="_blank" rel="noopener noreferrer">B 站 ↗</a></div>`;
+}
+
+// ==================== 首页：Hero + 数据条 + 8章卡片 ====================
+function renderHero() {
+  const n = data.findIndex((_, i) => !state.done.includes(i));
+  return `
+    <div class="hero">
+      <div class="wrap">
+        <div class="copy">
+          <div class="tag">${icon('book', 16)} 第 3 版 <span>丨</span> 第 1–8 章</div>
+          <button class="blue" style="font-size:14px;margin-left:14px;font-weight:600" onclick="bookIndex()">教材目录 ›</button>
+          <h1>大数据技术原理与应用</h1>
+          <p>覆盖教材第1章至第8章，内置 <strong>${totalSlides} 页交互式 PPT</strong>、<strong>${totalHighlights} 条课堂必考重点</strong>、<strong>${totalChecklist} 项知识清单</strong>、8 幅思维导图、${ACRONYMS.length} 条英文缩写与 <strong>${QUIZ_BANK.length} 道随堂测验</strong>。</p>
+          <div class="actions">
+            <button class="btn primary" onclick="lesson(${Math.max(n, 0)})">${n < 0 ? '重新学习' : state.done.length ? '继续学习' : '开始学习'} ${icon('arrow')}</button>
+            <button class="btn" onclick="go('ppt', 1)">放映 PPT 课件</button>
+            <button class="btn" onclick="go('quiz')">随堂测验 (${QUIZ_BANK.length})</button>
+          </div>
+        </div>
+        ${art()}
+      </div>
+    </div>
+    <div class="wrap stats-strip">
+      <button class="stat-card" onclick="go('ppt', 1)"><small>交互式 PPT</small><strong>${totalSlides} 页</strong><span>覆盖第 1–8 章 ›</span></button>
+      <button class="stat-card" onclick="go('highlights')"><small>课堂必考重点</small><strong>${totalHighlights} 条</strong><span>高频考点汇总 ›</span></button>
+      <button class="stat-card" onclick="state.knTab='checklist';go('knowledge',1)"><small>知识清单 &amp; 导图</small><strong>${totalChecklist} 项</strong><span>8 幅可折叠导图 ›</span></button>
+      <button class="stat-card" onclick="state.knTab='acronyms';go('knowledge',1)"><small>重点英文缩写</small><strong>${ACRONYMS.length} 条</strong><span>全称与中文对照 ›</span></button>
+      <button class="stat-card" onclick="go('quiz')"><small>随堂测验题库</small><strong>${QUIZ_BANK.length} 题</strong><span>${mcCount} 单选 · ${tfCount} 判断 ›</span></button>
+    </div>
+  `;
+}
+
+function resetProgress() {
+  state.done = [];
+  persist();
+  render();
+}
+
+function renderCards() {
+  const pct = Math.round(state.done.length / 8 * 100);
+  return `
+    <div class="row" style="flex-wrap:wrap;gap:12px">
+      <h2>章节导览</h2>
+      <div class="tools progress-wrap">
+        <div class="progress-meta">
+          <span class="muted">已完成 <b>${state.done.length}</b> / 8 章</span>
+          <div class="pbar"><i style="width:${pct}%"></i></div>
+          ${state.done.length ? `<button class="reset-link" onclick="resetProgress()">重置</button>` : ''}
+        </div>
+        <div class="switch">
+          ${['grid', 'list'].map((v, j) => `<button title="${j ? '列表' : '网格'}视图" class="${state.list == j ? 'on' : ''}" onclick="state.list=${!!j};render()">${icon(v, 17)}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="grid ${state.list ? 'list' : ''}">
+      ${all((d, i) => {
+        const ok = state.done.includes(i);
+        const ch = CHAPTERS[i];
+        return `<button class="card ${ok ? 'is-done' : ''}" onclick="lesson(${i})" style="--c:${colors[i]};--t:${colors[i]}14">
+          ${ok ? `<span class="done-badge">✓ 已完成</span>` : ''}
+          ${art(i + 1)}
+          <div class="num">第 ${num(i)} 章</div>
+          <strong>${d[0]}</strong>
+          <p>${d[2]}</p>
+          <div class="row foot">
+            <div>${icon('book', 15)}　${ch ? ch.slides.length : 8} 页 PPT · ${QUIZ_BANK.filter(q=>q.ch===i+1).length} 题</div>
+            ${icon('arrow', 17)}
+          </div>
+        </button>`;
+      })}
+    </div>
+  `;
+}
+
+// ==================== 图谱与课程设计 ====================
+function renderGraphView() {
+  const tabs = [['knowledge','知识图谱'],['skill','能力图谱'],['problem','问题图谱'],['relation','知识关系'],['design','课程设计']];
+  let body = '';
+  const i = state.focusId, d = data[i];
+  if (state.graphTab === 'relation') {
+    body = `<p class="muted" style="margin-top:12px">展开章节之间的联系，查看大数据各层技术如何协同工作。</p>` +
+      rel.map(([a, b, t, v], j) => `<details ${j === 0 ? 'open' : ''}><summary><b>${t}</b>${data[a][1]} → ${data[b][1]}</summary><p>${v}</p>${jump(a)} ${jump(b)}</details>`).join('');
+  } else if (state.graphTab === 'design') {
+    body = `
+      <div class="panel">
+        <h3>课程主线 · 校园数据分析</h3>
+        <p>以校园刷卡日志为例，从提出问题到交付可运行的分析方案。建议安排 16 学时，每章 2 学时。</p>
+        ${[['识别需求','明确高峰预警的时效要求，画出从刷卡终端到 Hadoop 集群的数据流。','需求清单与架构图'],['组织数据','估算原始日志的副本空间，再设计按设备查询的 HBase 表。','容量估算表与行键示例'],['选择服务','比较不同数据模型，为高峰查询制定读写分流和扩容方案。','选型对照表'],['并行分析','按食堂与时间窗生成组合键，汇总客流并解释作业如何获得计算资源。','键值对推演与调度流程图']].map(([a, b, c], j) => `
+          <div class="stage"><b>阶段 ${num(j)}<br>4 学时</b><div><h3>${a}</h3><p>${b}</p><small>学习成果 · ${c}</small><div>${jump(j * 2)} ${jump(j * 2 + 1)}</div></div></div>
+        `).join('')}
+      </div>
+      <div class="panel">
+        <h3>教材配套实验（5 个）</h3>
+        ${[1, 2, 3, 4, 6].map(idx => `<button class="link" onclick="guide(${idx},${book[idx].length - 1})">${book[idx][book[idx].length - 1][0]} · 第 ${book[idx][book[idx].length - 1][1]} 页</button>`).join('')}
+      </div>
+    `;
+  } else {
+    const skill = state.graphTab === 'skill', q = state.graphTab === 'problem';
+    const qTitles = ['客流预警','日志分工','文件分块','设备查询','模型选择','选课高峰','词频统计','故障接管'];
+    const points = data.map((_, j) => [50 + 33 * Math.sin(j * Math.PI / 4), 50 - 39 * Math.cos(j * Math.PI / 4)]);
+    const lines = points.map(([x, y], j) => `<line x1="50%" y1="50%" x2="${x}%" y2="${y}%" stroke="${i == j ? '#256aff' : '#b7d1fc'}" stroke-width="${i == j ? 3 : 1.5}"/>`).join('');
+    const branchHtml = () => {
+      const labels = skill ? ['基础认知','数据组织','服务选型','计算优化'] : ['如何规划？','如何存取？','如何选型？','如何计算？'];
+      return `<div class="branches ${skill ? 'ladder' : ''}">${labels.map((l, k) => `<div class="branch"><b><small>${skill ? 'LEVEL' : 'TOPIC'} 0${k + 1}</small><br>${l}</b><div>${[k * 2, k * 2 + 1].map(j => `<button class="node ${i == j ? 'on' : ''}" onclick="state.focusId=${j};render()">${skill ? data[j][3] : qTitles[j]}</button>`).join('')}</div></div>`).join('')}</div>`;
+    };
+    const rightHtml = q
+      ? `<p>${d[4]}</p><details><summary>解题提示</summary>${d[2]}</details><details><summary>参考解答</summary>${d[9]}</details>`
+      : skill
+        ? `<p>${d[2]}</p><b>实践任务</b><p>${d[4]}</p><b>达标标准</b><p>${['能区分实时与离线需求，说明窗口大小对预警的影响。','能画出数据流向，并标明存储、计算与资源管理组件。','能算出块数与副本空间，并解释节点失联后的恢复过程。','能设计行键并说明扫描范围与写入热点。','能为三类查询选择模型，并指出各自的访问方式。','能区分读扩展和写一致性，说明复制延迟的影响。','能逐步写出映射、分组和归约的中间结果。','能解释主备切换、节点隔离与命名空间扩展的区别。'][i]}</p>`
+        : `<p>${d[2]}</p>${d.slice(5,9).map((v,j)=>`<button class="link" onclick="lesson(${i},${j})"><b class="blue">${num(j)}</b>　${v.split(':')[0]}</button>`).join('')}<div class="chips">${rel.filter(r => r.slice(0,2).includes(i)).map(r => { const j = r[0] == i ? r[1] : r[0]; return `<button class="chip" onclick="state.focusId=${j};render()">关联 · ${data[j][1]}</button>`; }).join('')}</div>`;
+    body = `
+      <div class="split" style="margin-top:14px">
+        <div class="panel" style="margin:0">
+          <small>选择节点查看${skill ? '能力目标与练习' : q ? '案例与解答' : '知识点与关联章节'}</small>
+          ${skill || q ? branchHtml() : `<div class="graph"><svg><ellipse cx="50%" cy="50%" rx="33%" ry="39%" stroke="#c6dbfe" stroke-dasharray="5 5" fill="#f8fbff"/>${lines}</svg><b class="node" style="left:50%;top:50%">大数据技术</b>${all((v, j) => `<button onclick="state.focusId=${j};render()" style="left:${points[j][0]}%;top:${points[j][1]}%" class="node ${i === j ? 'on' : ''}">${v[1]}</button>`)}</div>`}
+        </div>
+        <div class="panel" style="margin:0">
+          <b class="blue">第 ${num(i)} 章</b>
+          <h3 style="margin-top:4px">${skill ? d[3] : d[0]}</h3>
+          ${rightHtml}
+          <div class="actions" style="margin-top:16px">
+            <button class="btn primary" onclick="lesson(${i})">进入章节 ${icon('arrow')}</button>
+            <button class="btn" onclick="go('ppt',${i + 1})">看 PPT</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  return `
+    <div class="row" style="flex-wrap:wrap;gap:12px">
+      <h2>图谱与课程设计</h2>
+      <div class="subtabs">${tabs.map(([k, l]) => `<button class="${state.graphTab === k ? 'on' : ''}" onclick="state.graphTab='${k}';render()">${l}</button>`).join('')}</div>
+    </div>
+    ${body}
+  `;
+}
+
+// ==================== 课堂重点（22条，清爽配色无红框） ====================
+function renderHighlights() {
+  const f = state.hlFilter;
+  const list = [];
+  CHAPTERS.forEach(ch => {
+    (ch.highlights || []).forEach(h => {
+      if (f === 'all' || ch.id === Number(f)) list.push({ ch, h });
+    });
+  });
+  return `
+    <div class="row" style="flex-wrap:wrap;gap:12px">
+      <h2>课堂重点</h2>
+      <span class="muted">共 ${totalHighlights} 条高频考点 · 当前显示 ${list.length} 条</span>
+    </div>
+    <div class="chips">
+      <button class="chip ${f === 'all' ? 'on' : ''}" onclick="state.hlFilter='all';render()">全部 (${totalHighlights})</button>
+      ${CHAPTERS.map(c => `<button class="chip ${f == c.id ? 'on' : ''}" onclick="state.hlFilter='${c.id}';render()">${c.code} (${(c.highlights||[]).length})</button>`).join('')}
+    </div>
+    <div class="hl-grid">
+      ${list.map(({ch, h}) => {
+        const must = h.level.includes('必考');
+        return `<div class="hl-card ${must ? 'must' : ''}">
+          <div class="row" style="gap:8px">
+            <span class="hl-badge ${must ? 'must' : 'key'}">${h.level}</span>
+            <small>${ch.code} · ${ch.title}</small>
+          </div>
+          <h4>${h.title}</h4>
+          <p>${h.detail}</p>
+          <div style="margin-top:auto;padding-top:6px"><button class="blue" style="font-size:12.5px;font-weight:600" onclick="go('ppt',${ch.id})">前往本章 PPT ›</button></div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+// ==================== PPT 教学课件（64页） ====================
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderSlideContent(s, ch) {
+  if (s.type === 'cover') {
+    return `<div class="ppt-cover" style="background:linear-gradient(125deg,${colors[ch.id-1]},#102344)">
+      <div class="row"><span class="ppt-tag" style="background:rgba(255,255,255,.2);color:#fff">${ch.code} · 教学课件</span><small style="color:rgba(255,255,255,.8)">${ch.pages}</small></div>
+      <div style="margin:auto 0"><h3>${s.title}</h3><p style="color:rgba(255,255,255,.88);font-size:15.5px">${s.subtitle || ''}</p><div class="ppt-cover-pts">${(s.points||[]).map(p=>`<div class="ppt-cover-pt">• ${p}</div>`).join('')}</div></div>
+      <div class="row" style="font-size:12px;color:rgba(255,255,255,.72);border-top:1px solid rgba(255,255,255,.16);padding-top:10px"><span>《大数据技术原理与应用（第3版）》</span><span>键盘 ← / → 快速翻页</span></div>
+    </div>`;
+  }
+  let body = '';
+  if (s.type === 'table') {
+    body = `<div class="ppt-table-wrap"><table class="ppt-table"><thead><tr>${s.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  } else if (s.type === 'cards4' || s.type === 'cards5') {
+    body = `<div class="ppt-cards ${s.type==='cards5'?'c3':''}">${s.cards.map(c=>`<div class="ppt-c"><h4>${c.title}</h4><p>${c.desc}</p></div>`).join('')}</div>`;
+  } else if (s.type === 'split') {
+    body = `<div class="ppt-split"><div class="ppt-col"><h4>${s.leftTitle}</h4><ul>${s.leftItems.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="ppt-col"><h4>${s.rightTitle}</h4><ul>${s.rightItems.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+  } else if (s.type === 'triad') {
+    body = `<div class="ppt-cards c3">${s.items.map(it=>`<div class="ppt-c"><small style="color:var(--b);font-weight:700">${it.role}</small><h4 style="margin-top:4px;font-size:17px">${it.title}</h4><p style="margin-top:6px">${it.desc}</p></div>`).join('')}</div>`;
+  } else if (s.type === 'steps') {
+    body = `<div class="ppt-steps">${s.steps.map(st=>`<div class="ppt-step"><b>${st.num}</b><h4>${st.title}</h4><p>${st.desc}</p></div>`).join('')}</div>`;
+  } else if (s.type === 'code') {
+    body = `${s.intro ? `<p class="muted" style="margin-bottom:8px">${s.intro}</p>` : ''}<div class="ppt-code">${esc(s.code)}</div>`;
+  }
+  return `<div class="ppt-inner">
+    <div class="ppt-head">
+      <div><span class="ppt-tag">${s.tag || ch.code}</span>${s.keyHighlight ? '<span class="ppt-star">★ 课堂重点</span>' : ''}<h3>${s.title}</h3></div>
+      <small style="white-space:nowrap">${ch.code} · ${state.pptIdx + 1} / ${ch.slides.length}</small>
+    </div>
+    <div style="flex:1">${body}${s.footer ? `<div class="ppt-foot"><strong>要点提示：</strong>${s.footer}</div>` : ''}</div>
+  </div>`;
+}
+
+function changeSlide(delta) {
+  const ch = CHAPTERS.find(c => c.id === state.pptCh) || CHAPTERS[0];
+  const next = state.pptIdx + delta;
+  if (next >= 0 && next < ch.slides.length) { state.pptIdx = next; render(); }
+}
+
+function renderPPT() {
+  const ch = CHAPTERS.find(c => c.id === state.pptCh) || CHAPTERS[0];
+  const s = ch.slides[state.pptIdx] || ch.slides[0];
+  return `
+    <div class="row" style="flex-wrap:wrap;gap:12px">
+      <h2>PPT 教学课件</h2>
+      <span class="muted">共 ${totalSlides} 页（每章 7–9 页）· 支持键盘 ← / → 翻页</span>
+    </div>
+    <div class="chips">
+      ${CHAPTERS.map(c => `<button class="chip ${c.id === ch.id ? 'on' : ''}" onclick="state.pptCh=${c.id};state.pptIdx=0;render()">${c.code} (${c.slides.length})</button>`).join('')}
+    </div>
+    <div class="ppt-shell ${state.pptFull ? 'is-full' : ''}">
+      <div class="ppt-stage">${renderSlideContent(s, ch)}</div>
+      <div class="ppt-controls">
+        <div class="row" style="gap:8px">
+          <button class="btn" style="padding:7px 14px" onclick="changeSlide(-1)" ${state.pptIdx===0?'disabled style="opacity:.45"':''}>‹ 上一页</button>
+          <span class="muted" style="font-weight:700">${state.pptIdx + 1} / ${ch.slides.length}</span>
+          <button class="btn primary" style="padding:7px 14px" onclick="changeSlide(1)" ${state.pptIdx>=ch.slides.length-1?'disabled style="opacity:.45"':''}>下一页 ›</button>
+        </div>
+        <div class="row" style="gap:8px">
+          <button class="chip ${state.pptNotes ? 'on' : ''}" onclick="state.pptNotes=!state.pptNotes;render()">讲师备注</button>
+          <button class="chip ${state.pptFull ? 'on' : ''}" onclick="state.pptFull=!state.pptFull;render()">${state.pptFull ? '退出全屏' : '全屏放映'}</button>
+        </div>
+      </div>
+      ${state.pptNotes && s.notes ? `<div class="ppt-notes"><strong>讲师备注：</strong>${s.notes}</div>` : ''}
+    </div>
+  `;
+}
+
+// ==================== 清单、思维导图与英文缩写 ====================
+function toggleCheck(chId, idx) {
+  const k = `${chId}-${idx}`;
+  state.checked[k] = !state.checked[k];
+  persist();
+  render();
+}
+function toggleBranch(chId, bi) {
+  const k = `${chId}-${bi}`;
+  state.expandedBranches[k] = state.expandedBranches[k] === false ? true : false;
+  render();
+}
+function setAllBr(chId, open) {
+  (MINDMAPS[chId]?.branches || []).forEach((_, bi) => state.expandedBranches[`${chId}-${bi}`] = open);
+  render();
+}
+function renderAcrRows() {
+  const q = (state.acrQuery || '').trim().toLowerCase();
+  const list = ACRONYMS.filter(a => (state.acrCh === 'all' || a.ch === Number(state.acrCh)) && (!q || a.abbr.toLowerCase().includes(q) || a.full.toLowerCase().includes(q) || a.cn.toLowerCase().includes(q)));
+  if (!list.length) return `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">未匹配到英文缩写</td></tr>`;
+  return list.map(a => `<tr><td><span class="q-tag q-ch">第${a.ch}章</span></td><td class="acr-abbr">${a.abbr}</td><td>${a.full}</td><td><strong>${a.cn}</strong></td></tr>`).join('');
+}
+function filterAcronymsOnly(val) {
+  state.acrQuery = val;
+  const tb = document.getElementById('acr-tbody');
+  if (tb) tb.innerHTML = renderAcrRows();
+}
+
+function renderKnowledge() {
+  const chId = state.knCh, ch = CHAPTERS.find(c => c.id === chId) || CHAPTERS[0];
+  let body = '';
+  if (state.knTab === 'checklist') {
+    const items = CHECKLISTS[chId] || [];
+    const checkedCnt = items.filter((_, i) => state.checked[`${chId}-${i}`]).length;
+    const allChecked = Object.values(state.checked).filter(Boolean).length;
+    const pct = items.length ? Math.round(checkedCnt / items.length * 100) : 0;
+    body = `<div class="panel">
+      <div class="row" style="flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px">
+        <div><h3>${ch.code} · ${ch.title}</h3><small>本章已掌握 ${checkedCnt} / ${items.length} 项（全 8 章累计 ${allChecked} / ${totalChecklist} 项）</small></div>
+        <div class="progress-meta"><div class="pbar"><i style="width:${pct}%"></i></div><b style="color:var(--ok);font-size:13px">${pct}%</b></div>
+      </div>
+      ${items.map((txt, i) => {
+        const ck = !!state.checked[`${chId}-${i}`];
+        return `<button class="check-item ${ck ? 'checked' : ''}" onclick="toggleCheck(${chId},${i})"><span class="check-box">✓</span><span class="check-txt">${i + 1}. ${txt}</span></button>`;
+      }).join('')}
+    </div>`;
+  } else if (state.knTab === 'mindmap') {
+    const mm = MINDMAPS[chId] || { root: ch.title, branches: [] };
+    body = `<div class="panel">
+      <div class="row" style="flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px">
+        <div><h3>${ch.code} · 交互式思维导图</h3><small>点击分支可展开或收起子节点</small></div>
+        <div class="row" style="gap:8px"><button class="chip" onclick="setAllBr(${chId},true)">全部展开</button><button class="chip" onclick="setAllBr(${chId},false)">全部收起</button></div>
+      </div>
+      <div class="mm-wrap">
+        <div class="mm-root" style="background:linear-gradient(135deg,${colors[chId-1]},#102344)">${mm.root}</div>
+        <div class="mm-branches">
+          ${mm.branches.map((br, bi) => {
+            const open = state.expandedBranches[`${chId}-${bi}`] !== false;
+            return `<div class="mm-br"><button class="mm-br-head" onclick="toggleBranch(${chId},${bi})"><span>${bi + 1}. ${br.name}</span><small>${open ? '收起 ▲' : '展开 ▼'}</small></button>${open ? `<div class="mm-children">${br.children.map(c => `<div class="mm-child">${c}</div>`).join('')}</div>` : ''}</div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+  } else {
+    body = `<div class="panel">
+      <div class="row" style="flex-wrap:wrap;gap:10px">
+        <div><h3>重点英文缩写全称与中文对照（${ACRONYMS.length} 条）</h3><small>支持按章节筛选或即时搜索缩写、英文与中文</small></div>
+        <input class="acr-input" type="search" value="${esc(state.acrQuery)}" placeholder="搜 HDFS / WAL / CAP..." oninput="filterAcronymsOnly(this.value)">
+      </div>
+      <div class="chips">
+        <button class="chip ${state.acrCh === 'all' ? 'on' : ''}" onclick="state.acrCh='all';render()">全部 (${ACRONYMS.length})</button>
+        ${CHAPTERS.map(c => `<button class="chip ${state.acrCh == c.id ? 'on' : ''}" onclick="state.acrCh='${c.id}';render()">${c.code} (${ACRONYMS.filter(a=>a.ch===c.id).length})</button>`).join('')}
+      </div>
+      <div class="acr-table-wrap"><table class="acr-table"><thead><tr><th style="width:86px">章节</th><th style="width:120px">缩写</th><th>英文全称</th><th>中文对照</th></tr></thead><tbody id="acr-tbody">${renderAcrRows()}</tbody></table></div>
+    </div>`;
+  }
+  return `
+    <div class="row" style="flex-wrap:wrap;gap:12px">
+      <h2>清单导图与缩写</h2>
+      <div class="subtabs">
+        <button class="${state.knTab==='checklist'?'on':''}" onclick="state.knTab='checklist';render()">知识清单 (${totalChecklist})</button>
+        <button class="${state.knTab==='mindmap'?'on':''}" onclick="state.knTab='mindmap';render()">思维导图 (8)</button>
+        <button class="${state.knTab==='acronyms'?'on':''}" onclick="state.knTab='acronyms';render()">英文缩写 (${ACRONYMS.length})</button>
+      </div>
+    </div>
+    ${state.knTab !== 'acronyms' ? `<div class="chips">${CHAPTERS.map(c => `<button class="chip ${c.id === chId ? 'on' : ''}" onclick="state.knCh=${c.id};render()">${c.code} · ${c.title}</button>`).join('')}</div>` : ''}
+    ${body}
+  `;
+}
+
+// ==================== 随堂测验（248题：单选+判断） ====================
+function pickQuiz(origIdx, oi) {
+  state.quizAns[origIdx] = oi;
+  persist();
+  render();
+}
+function resetQuiz() {
+  if (state.quizCh === 'all' && state.quizType === 'all') state.quizAns = {};
+  else QUIZ_BANK.forEach((q, i) => {
+    if ((state.quizCh === 'all' || q.ch === Number(state.quizCh)) && (state.quizType === 'all' || q.t === state.quizType)) delete state.quizAns[i];
+  });
+  persist();
+  render();
+}
+function renderQuiz() {
+  const filtered = QUIZ_BANK.map((q, origIdx) => ({...q, origIdx}))
+    .filter(q => (state.quizCh === 'all' || q.ch === Number(state.quizCh)) && (state.quizType === 'all' || q.t === state.quizType));
+  const answered = filtered.filter(q => state.quizAns[q.origIdx] !== undefined).length;
+  const correct = filtered.filter(q => state.quizAns[q.origIdx] === q.ans).length;
+  const limit = state.quizCh === 'all' ? state.quizSize : filtered.length;
+  const visible = filtered.slice(0, limit);
+  const rem = filtered.length - visible.length;
+  return `
+    <div class="row" style="flex-wrap:wrap;gap:12px">
+      <h2>随堂测验题库</h2>
+      <div class="row" style="gap:10px">
+        <span class="nav-badge" style="font-size:13px;padding:5px 12px">得分：${correct} / ${answered}（共 ${filtered.length} 题）</span>
+        <button class="chip" onclick="resetQuiz()">重置当前</button>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:6px">共 ${QUIZ_BANK.length} 题（单选题 ${mcCount} 道 + 判断题 ${tfCount} 道），重点第 3/4/7/8 章各 36 题</p>
+    <div style="margin-top:14px">
+      <div class="subtabs">
+        <button class="${state.quizType==='all'?'on':''}" onclick="state.quizType='all';state.quizSize=30;render()">全部题型 (${QUIZ_BANK.length})</button>
+        <button class="${state.quizType==='mc'?'on':''}" onclick="state.quizType='mc';state.quizSize=30;render()">单选题 (${mcCount})</button>
+        <button class="${state.quizType==='tf'?'on':''}" onclick="state.quizType='tf';state.quizSize=30;render()">判断题 (${tfCount})</button>
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip ${state.quizCh==='all'?'on':''}" onclick="state.quizCh='all';state.quizSize=30;render()">全部章节</button>
+      ${CHAPTERS.map(c => `<button class="chip ${state.quizCh==c.id?'on':''}" onclick="state.quizCh='${c.id}';render()">${c.code} (${QUIZ_BANK.filter(q=>q.ch===c.id).length})</button>`).join('')}
+    </div>
+    <div>
+      ${visible.map((item, idx) => {
+        const chosen = state.quizAns[item.origIdx], done = chosen !== undefined, ok = chosen === item.ans, isTf = item.t === 'tf';
+        return `<div class="quiz-card">
+          <div class="quiz-q">
+            <span><span class="q-tag q-ch">第${item.ch}章</span><span class="q-tag ${isTf?'q-tf':'q-mc'}">${isTf?'判断':'单选'}</span>${idx + 1}. ${item.q}</span>
+            ${done ? `<span class="q-res ${ok?'ok':'bad'}">${ok?'正确':'错误'}</span>` : ''}
+          </div>
+          <div class="quiz-opts">
+            ${item.opts.map((opt, oi) => {
+              let cls = '';
+              if (done) {
+                if (oi === item.ans) cls = 'good';
+                else if (oi === chosen) cls = 'bad';
+                else cls = 'dim';
+              }
+              return `<button class="q-opt ${cls}" onclick="pickQuiz(${item.origIdx},${oi})"><span class="q-key">${isTf ? (oi===0?'✓':'✕') : String.fromCharCode(65+oi)}</span><span>${opt}</span></button>`;
+            }).join('')}
+          </div>
+          ${done ? `<div class="q-exp"><strong>解析：</strong>${item.exp}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    ${rem > 0 ? `<div class="actions" style="justify-content:center;margin-top:20px"><button class="btn primary" onclick="state.quizSize+=30;render()">加载更多（剩余 ${rem} 题）</button><button class="btn" onclick="state.quizSize=${filtered.length};render()">全部展开</button></div>` : ''}
+  `;
+}
+
+// ==================== 课程视频 ====================
+function renderLibrary() {
+  return `
+    <h2>课程视频</h2>
+    <p class="muted" style="margin-top:6px">每章一讲 · 支持站内 16:9 播放，或跳转 B 站观看（需联网）</p>
+    <div class="library">${all((d, i) => `<div class="panel"><div class="row"><b>第 ${num(i)} 章　${d[0]}</b><button class="blue" style="font-weight:600" onclick="lesson(${i})">章节讲解 ›</button></div>${film(i)}<small>${films[i][2]}</small></div>`)}</div>
+  `;
+}
+
+// ==================== 弹窗与章节详情 ====================
+function show(t, html) {
+  box.innerHTML = `<div class="row"><h3>${t}</h3><button title="关闭" onclick="box.close()">${icon('close', 22)}</button></div>` + html;
+  if (!box.open) box.showModal();
+  box.scrollTop = 0;
+}
+box.onclick = e => {
+  const r = box.getBoundingClientRect();
+  if (e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) box.close();
+};
+
+function lesson(i, j = -1) {
+  const d = data[i];
+  box.style.setProperty('--accent', colors[i]);
+  show(`第 ${num(i)} 章 · ${d[0]}`, `
+    <div class="chips">
+      <button class="chip on" onclick="lesson(${i})">核心讲解</button>
+      <button class="chip" onclick="guide(${i})">教材导读</button>
+      <button class="chip" onclick="box.close();go('ppt',${i+1})">PPT (${CHAPTERS[i].slides.length}页)</button>
+      <button class="chip" onclick="box.close();go('quiz',${i+1})">本章测验 (${QUIZ_BANK.filter(q=>q.ch===i+1).length})</button>
+    </div>
+    ${film(i)}
+    <p class="blue" style="font-weight:600">${d[2]}</p>
+    ${d.slice(5, 9).map((v, k) => {
+      const idx = v.indexOf(':');
+      return `<article id="topic${k}"><b>${num(k)}　${v.slice(0, idx)}</b><p>${v.slice(idx + 1)}</p></article>`;
+    }).join('')}
+    <details><summary>案例 · ${d[4]}</summary><p>${d[9]}</p></details>
+    <div class="hint">
+      <b>快速自测 · ${d[10]}</b>
+      ${[0, 1].map(n => `<button class="choice" onclick="answerQuick(${i},${n},this)">${'AB'[n]}. ${d[11 + n]}</button>`).join('')}
+      <div id="feedback" aria-live="polite"></div>
+    </div>
+    <div class="actions">
+      ${i > 0 ? `<button class="btn" onclick="lesson(${i-1})">‹ 上一章</button>` : ''}
+      <button class="btn ${state.done.includes(i)?'is-done-btn':''}" onclick="complete(${i})">${state.done.includes(i) ? '✓ 已完成（撤销）' : '标记本章完成'}</button>
+      <button class="btn primary" onclick="${i === 7 ? 'box.close();go(\'home\')' : `lesson(${i + 1})`}">${i === 7 ? '返回首页' : '下一章'} ${icon('arrow')}</button>
+    </div>
+  `);
+  if (j >= 0 && $('#topic' + j)) $('#topic' + j).scrollIntoView();
+}
+function answerQuick(i, n, el) {
+  const d = data[i], ok = d[13] == n;
+  box.querySelectorAll('.choice').forEach(b => b.className = 'choice');
+  el.classList.add(ok ? 'good' : 'bad');
+  $('#feedback').textContent = (ok ? '回答正确！' : '再想一想。') + d[14];
+}
+function complete(i) {
+  state.done = state.done.includes(i) ? state.done.filter(n => n !== i) : state.done.concat(i);
+  persist();
+  box.close();
+  render();
+}
+
+function bookIndex() {
+  box.style.setProperty('--accent', '#2164ed');
+  show('教材目录 · 第 1–8 章', `<small>页码按纸质书标注，PDF 阅读器页序需加 12。</small>${all((d, i) => `<button class="link row" onclick="guide(${i})"><b>${num(i)}　${d[0]}</b><small>第 ${book[i][0][1]} 页 ›</small></button>`)}`);
+}
+function guide(i, k = -1) {
+  box.style.setProperty('--accent', colors[i]);
+  show(`第 ${num(i)} 章 · ${data[i][0]}`, `
+    <div class="chips"><button class="chip" onclick="lesson(${i})">核心讲解</button><button class="chip on" onclick="guide(${i})">教材导读</button><button class="chip" onclick="bookIndex()">八章目录</button></div>
+    ${film(i)}
+    <small>左侧为教材节号，右侧为起始页。</small>
+    ${book[i].map(([t, p, n], j) => `<article id="ref${j}"><div class="row"><b>${t}</b><small style="white-space:nowrap">第 ${p} 页</small></div>${n ? `<p>${n}</p>` : ''}</article>`).join('')}
+    <div class="actions"><button class="btn" onclick="lesson(${i})">返回讲解</button>${i < 7 ? `<button class="btn primary" onclick="guide(${i + 1})">下一章 ${icon('arrow')}</button>` : ''}</div>
+  `);
+  if (k >= 0 && $('#ref' + k)) { const el = $('#ref' + k); el.classList.add('hint'); el.scrollIntoView(); }
+}
+
+// ==================== 全局搜索（Ctrl/Cmd + K） ====================
+function searchCourse() {
+  box.style.setProperty('--accent', '#2164ed');
+  show('全局搜索（章节 · PPT · 重点 · 缩写 · 题库）', '<input type="search" placeholder="输入关键词，如 HDFS、5V、Shuffle、CAP、WAL..." oninput="results(this.value)"><div id="results"></div>');
+  results('');
+  const inp = box.querySelector('input');
+  if (inp) inp.focus();
+}
+function results(q) {
+  q = (q || '').trim().toLowerCase();
+  const out = [];
+  if (!q) {
+    data.forEach((d, i) => out.push(`<button class="link" onclick="lesson(${i})"><b>${num(i)}　${d[0]}</b><br><small>${d[2]}</small></button>`));
+  } else {
+    CHAPTERS.forEach((ch, i) => {
+      if ((ch.title + ch.summary).toLowerCase().includes(q)) {
+        out.push(`<button class="link" onclick="lesson(${i})"><span class="q-tag q-ch">章节</span><b>${ch.code} · ${ch.title}</b><br><small>${ch.summary}</small></button>`);
+      }
+      (ch.highlights || []).forEach(h => {
+        if ((h.title + h.detail).toLowerCase().includes(q)) {
+          out.push(`<button class="link" onclick="box.close();go('highlights',${ch.id})"><span class="q-tag q-mc">重点</span><b>${ch.code} · ${h.title}</b><br><small>${h.detail}</small></button>`);
+        }
+      });
+      ch.slides.forEach((s, si) => {
+        if ((s.title + (s.notes||'')).toLowerCase().includes(q)) {
+          out.push(`<button class="link" onclick="box.close();state.pptCh=${ch.id};state.pptIdx=${si};go('ppt')"><span class="q-tag q-tf">PPT</span><b>${ch.code} 第${si+1}页 · ${s.title}</b><br><small>${s.tag || ''}</small></button>`);
+        }
+      });
+    });
+    ACRONYMS.forEach(a => {
+      if ((a.abbr + a.full + a.cn).toLowerCase().includes(q)) {
+        out.push(`<button class="link" onclick="box.close();state.knTab='acronyms';state.acrCh='${a.ch}';state.acrQuery='${a.abbr}';go('knowledge')"><span class="q-tag q-ch">缩写</span><b>${a.abbr} — ${a.cn}</b><br><small>${a.full}（第${a.ch}章）</small></button>`);
+      }
+    });
+    QUIZ_BANK.slice(0, QUIZ_BANK.length).forEach(item => {
+      if (out.length < 28 && (item.q + item.exp).toLowerCase().includes(q)) {
+        out.push(`<button class="link" onclick="box.close();go('quiz',${item.ch})"><span class="q-tag ${item.t==='tf'?'q-tf':'q-mc'}">测验</span><b>${item.q}</b><br><small>第${item.ch}章 · ${item.t==='tf'?'判断题':'单选题'}</small></button>`);
+      }
+    });
+  }
+  $('#results').innerHTML = out.slice(0, 24).join('') || '<p class="muted" style="padding:16px 0;text-align:center">没有匹配的内容，请换个关键词试试。</p>';
+}
+
+// ==================== 主渲染 ====================
+function render() {
+  $('#top-nav').innerHTML = NAV_ITEMS.map(([k, label, badge]) =>
+    `<button class="${state.view === k ? 'on' : ''}" onclick="go('${k}')">${label}${badge ? `<span class="nav-badge">${badge}</span>` : ''}</button>`
+  ).join('');
+
+  if (state.view === 'home') {
+    main.innerHTML = renderHero() + `<section class="wrap">${renderCards()}</section>`;
+  } else if (state.view === 'graph') {
+    main.innerHTML = `<section class="wrap">${renderGraphView()}</section>`;
+  } else if (state.view === 'highlights') {
+    main.innerHTML = `<section class="wrap">${renderHighlights()}</section>`;
+  } else if (state.view === 'ppt') {
+    main.innerHTML = `<section class="wrap">${renderPPT()}</section>`;
+  } else if (state.view === 'knowledge') {
+    main.innerHTML = `<section class="wrap">${renderKnowledge()}</section>`;
+  } else if (state.view === 'quiz') {
+    main.innerHTML = `<section class="wrap">${renderQuiz()}</section>`;
+  } else if (state.view === 'videos') {
+    main.innerHTML = `<section class="wrap">${renderLibrary()}</section>`;
+  }
+  main.classList.remove('fade-in');
+  void main.offsetWidth;
+  main.classList.add('fade-in');
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    searchCourse();
+  }
+  if (e.key === 'Escape' && state.pptFull) {
+    state.pptFull = false;
+    render();
+  }
+  if (state.view === 'ppt' && !box.open) {
+    if (e.key === 'ArrowRight') changeSlide(1);
+    if (e.key === 'ArrowLeft') changeSlide(-1);
+  }
+});
+
+render();
+</script>
+</body>
+</html>
